@@ -1,0 +1,58 @@
+# Rebuilds dca/index.html after the US regular-session close and pushes the
+# result so GitHub Pages republishes /dca/.
+#
+# Cron is UTC. 23:30 UTC Monday–Friday is 07:30 Asia/Shanghai Tuesday–Saturday,
+# which is 18:30 EST or 19:30 EDT — after the 16:00 ET cash close (and after
+# the 13:00 ET early close). Sunday and Monday mornings in China are skipped
+# because the US market is not open on Saturday or Sunday.
+#
+# The workflow token needs contents: write so it can commit to the default
+# branch. If the repository's Actions setting is "Read repository contents",
+# this file cannot raise that cap: set Workflow permissions to Read and write.
+# If main is protected against direct pushes, allow github-actions[bot] to
+# bypass, or the scheduled run will fail at git push.
+
+name: Update DCA page
+
+on:
+  schedule:
+    - cron: "30 23 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dca-daily
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install chart dependency
+        run: pip install -r scripts/requirements.txt
+
+      - name: Rebuild dca/index.html
+        id: build
+        run: python scripts/update_dca.py --status-file "$GITHUB_OUTPUT"
+
+      - name: Commit and push
+        if: steps.build.outputs.changed == 'true'
+        env:
+          COMMIT_MSG: ${{ steps.build.outputs.commit_message }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dca/index.html
+          git commit -m "$COMMIT_MSG"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
