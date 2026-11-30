@@ -1,0 +1,472 @@
+{
+  "_comment": "已确认成交与股数。脚本只把这里的买入、累计投入、股数和已入账分红抄进页面；不会新增买入。2026-10-03 这一周（买入日 2026-09-30）之后若没有新的账本行，后续各周投入为 0、股数保持不变。SPY 不在账内。published_close 只用于核对历史，生成时仍以下载到的常规时段收盘为准。",
+  "tracked": [
+    "VOO",
+    "QQQM"
+  ],
+  "excluded": [
+    "SPY"
+  ],
+  "recent_buys": [
+    {
+      "ticker": "VOO",
+      "date": "2026-09-30",
+      "cost": "100.97",
+      "qty": "0.1417",
+      "px": "712.55",
+      "n": 16
+    },
+    {
+      "ticker": "QQQM",
+      "date": "2026-09-30",
+      "cost": "100.98",
+      "qty": "0.3267",
+      "px": "309.10",
+      "n": 16
+    }
+  ],
+  "tickers": {
+    "VOO": {
+      "index_label": "标普500",
+      "initial": {
+        "date": "2026-04-01",
+        "cost": "1336.22",
+        "note": "手动买入底仓"
+      },
+      "dividend_schedule": [
+        {
+          "from_week": "2026-10-03",
+          "cumulative": "0.94"
+        }
+      ],
+      "weeks": [
+        {
+          "week": "2026-05-23",
+          "session": "2026-05-22",
+          "buy": "100.97",
+          "invested": "1437.19",
+          "shares": "2.3675",
+          "published_close": "685.55"
+        },
+        {
+          "week": "2026-05-30",
+          "session": "2026-05-29",
+          "buy": "101.00",
+          "invested": "1538.19",
+          "shares": "2.5125",
+          "published_close": "695.49"
+        },
+        {
+          "week": "2026-06-06",
+          "session": "2026-06-05",
+          "buy": "100.95",
+          "invested": "1639.14",
+          "shares": "2.6561",
+          "published_close": "678.00"
+        },
+        {
+          "week": "2026-06-13",
+          "session": "2026-06-12",
+          "buy": "101.00",
+          "invested": "1740.14",
+          "shares": "2.8027",
+          "published_close": "681.95"
+        },
+        {
+          "week": "2026-06-20",
+          "session": "2026-06-18",
+          "buy": "100.95",
+          "invested": "1841.09",
+          "shares": "2.9468",
+          "published_close": "688.11"
+        },
+        {
+          "week": "2026-06-27",
+          "session": "2026-06-26",
+          "buy": "100.94",
+          "invested": "1942.04",
+          "shares": "3.0922",
+          "published_close": "670.26"
+        },
+        {
+          "week": "2026-07-04",
+          "session": "2026-07-02",
+          "buy": "100.99",
+          "invested": "2043.02",
+          "shares": "3.2396",
+          "published_close": "684.84"
+        },
+        {
+          "week": "2026-07-11",
+          "session": "2026-07-10",
+          "buy": "100.96",
+          "invested": "2143.98",
+          "shares": "3.3845",
+          "published_close": "693.86"
+        },
+        {
+          "week": "2026-07-18",
+          "session": "2026-07-17",
+          "buy": "100.97",
+          "invested": "2244.95",
+          "shares": "3.5293",
+          "published_close": "683.17"
+        },
+        {
+          "week": "2026-07-25",
+          "session": "2026-07-24",
+          "buy": "100.96",
+          "invested": "2345.91",
+          "shares": "3.6753",
+          "published_close": "679.14"
+        },
+        {
+          "week": "2026-08-01",
+          "session": "2026-07-31",
+          "buy": "100.98",
+          "invested": "2446.90",
+          "shares": "3.8223",
+          "published_close": "686.65"
+        },
+        {
+          "week": "2026-08-08",
+          "session": "2026-08-07",
+          "buy": "150.98",
+          "invested": "2597.88",
+          "shares": "4.0384",
+          "published_close": "710.71"
+        },
+        {
+          "week": "2026-08-15",
+          "session": "2026-08-14",
+          "buy": "0.00",
+          "invested": "2597.88",
+          "shares": "4.0384",
+          "published_close": "713.61"
+        },
+        {
+          "week": "2026-08-22",
+          "session": "2026-08-21",
+          "buy": "0.00",
+          "invested": "2597.88",
+          "shares": "4.0384",
+          "published_close": "703.71"
+        },
+        {
+          "week": "2026-08-29",
+          "session": "2026-08-28",
+          "buy": "0.00",
+          "invested": "2597.88",
+          "shares": "4.0384",
+          "published_close": "707.24"
+        },
+        {
+          "week": "2026-09-05",
+          "session": "2026-09-04",
+          "buy": "0.00",
+          "invested": "2597.88",
+          "shares": "4.0384",
+          "published_close": "708.01"
+        },
+        {
+          "week": "2026-09-12",
+          "session": "2026-09-11",
+          "buy": "601.88",
+          "invested": "3199.76",
+          "shares": "4.8897",
+          "published_close": "702.56"
+        },
+        {
+          "week": "2026-09-19",
+          "session": "2026-09-18",
+          "buy": "101.00",
+          "invested": "3300.76",
+          "shares": "5.033",
+          "published_close": "701.78"
+        },
+        {
+          "week": "2026-09-26",
+          "session": "2026-09-25",
+          "buy": "100.99",
+          "invested": "3401.75",
+          "shares": "5.1741",
+          "published_close": "710.79"
+        },
+        {
+          "week": "2026-10-03",
+          "session": "2026-10-02",
+          "buy": "100.97",
+          "invested": "3502.72",
+          "shares": "5.3158",
+          "published_close": "707.54"
+        },
+        {
+          "week": "2026-10-10",
+          "session": "2026-10-09",
+          "buy": "0.00",
+          "invested": "3502.72",
+          "shares": "5.3158",
+          "published_close": "715.59"
+        },
+        {
+          "week": "2026-10-17",
+          "session": "2026-10-16",
+          "buy": "0.00",
+          "invested": "3502.72",
+          "shares": "5.3158",
+          "published_close": "701.61"
+        },
+        {
+          "week": "2026-10-24",
+          "session": "2026-10-23",
+          "buy": "0.00",
+          "invested": "3502.72",
+          "shares": "5.3158",
+          "published_close": "698.58"
+        },
+        {
+          "week": "2026-10-31",
+          "session": "2026-10-30",
+          "buy": "0.00",
+          "invested": "3502.72",
+          "shares": "5.3158",
+          "published_close": "694.81"
+        },
+        {
+          "week": "2026-11-07",
+          "session": "2026-11-06",
+          "buy": "0.00",
+          "invested": "3502.72",
+          "shares": "5.3158",
+          "published_close": "675.99"
+        },
+        {
+          "week": "2026-11-14",
+          "session": "2026-11-13",
+          "buy": "0.00",
+          "invested": "3502.72",
+          "shares": "5.3158",
+          "published_close": "693.38"
+        }
+      ]
+    },
+    "QQQM": {
+      "index_label": "纳斯达克100",
+      "initial": {
+        "cost": "0",
+        "note": "无定投前持仓"
+      },
+      "dividend_schedule": [],
+      "weeks": [
+        {
+          "week": "2026-05-23",
+          "session": "2026-05-22",
+          "buy": "101.00",
+          "invested": "101.00",
+          "shares": "0.3444",
+          "published_close": "295.44"
+        },
+        {
+          "week": "2026-05-30",
+          "session": "2026-05-29",
+          "buy": "100.98",
+          "invested": "201.98",
+          "shares": "0.6777",
+          "published_close": "303.96"
+        },
+        {
+          "week": "2026-06-06",
+          "session": "2026-06-05",
+          "buy": "100.99",
+          "invested": "302.96",
+          "shares": "1.0054",
+          "published_close": "290.35"
+        },
+        {
+          "week": "2026-06-13",
+          "session": "2026-06-12",
+          "buy": "100.99",
+          "invested": "403.95",
+          "shares": "1.3437",
+          "published_close": "297.01"
+        },
+        {
+          "week": "2026-06-20",
+          "session": "2026-06-18",
+          "buy": "100.99",
+          "invested": "504.94",
+          "shares": "1.6708",
+          "published_close": "304.52"
+        },
+        {
+          "week": "2026-06-27",
+          "session": "2026-06-26",
+          "buy": "100.98",
+          "invested": "605.92",
+          "shares": "1.9997",
+          "published_close": "290.95"
+        },
+        {
+          "week": "2026-07-04",
+          "session": "2026-07-02",
+          "buy": "100.97",
+          "invested": "706.89",
+          "shares": "2.3376",
+          "published_close": "293.42"
+        },
+        {
+          "week": "2026-07-11",
+          "session": "2026-07-10",
+          "buy": "100.98",
+          "invested": "807.87",
+          "shares": "2.6732",
+          "published_close": "298.72"
+        },
+        {
+          "week": "2026-07-18",
+          "session": "2026-07-17",
+          "buy": "101.00",
+          "invested": "908.87",
+          "shares": "3.0133",
+          "published_close": "286.31"
+        },
+        {
+          "week": "2026-07-25",
+          "session": "2026-07-24",
+          "buy": "100.97",
+          "invested": "1009.84",
+          "shares": "3.36",
+          "published_close": "281.68"
+        },
+        {
+          "week": "2026-08-01",
+          "session": "2026-07-31",
+          "buy": "101.00",
+          "invested": "1110.84",
+          "shares": "3.7199",
+          "published_close": "283.29"
+        },
+        {
+          "week": "2026-08-08",
+          "session": "2026-08-07",
+          "buy": "150.98",
+          "invested": "1261.83",
+          "shares": "4.2435",
+          "published_close": "297.70"
+        },
+        {
+          "week": "2026-08-15",
+          "session": "2026-08-14",
+          "buy": "0.00",
+          "invested": "1261.83",
+          "shares": "4.2435",
+          "published_close": "301.01"
+        },
+        {
+          "week": "2026-08-22",
+          "session": "2026-08-21",
+          "buy": "0.00",
+          "invested": "1261.83",
+          "shares": "4.2435",
+          "published_close": "293.76"
+        },
+        {
+          "week": "2026-08-29",
+          "session": "2026-08-28",
+          "buy": "0.00",
+          "invested": "1261.83",
+          "shares": "4.2435",
+          "published_close": "295.00"
+        },
+        {
+          "week": "2026-09-05",
+          "session": "2026-09-04",
+          "buy": "0.00",
+          "invested": "1261.83",
+          "shares": "4.2435",
+          "published_close": "296.07"
+        },
+        {
+          "week": "2026-09-12",
+          "session": "2026-09-11",
+          "buy": "601.98",
+          "invested": "1863.81",
+          "shares": "6.2713",
+          "published_close": "294.39"
+        },
+        {
+          "week": "2026-09-19",
+          "session": "2026-09-18",
+          "buy": "100.98",
+          "invested": "1964.78",
+          "shares": "6.6139",
+          "published_close": "296.91"
+        },
+        {
+          "week": "2026-09-26",
+          "session": "2026-09-25",
+          "buy": "100.99",
+          "invested": "2065.78",
+          "shares": "6.9416",
+          "published_close": "306.54"
+        },
+        {
+          "week": "2026-10-03",
+          "session": "2026-10-02",
+          "buy": "100.98",
+          "invested": "2166.76",
+          "shares": "7.2683",
+          "published_close": "308.69"
+        },
+        {
+          "week": "2026-10-10",
+          "session": "2026-10-09",
+          "buy": "0.00",
+          "invested": "2166.76",
+          "shares": "7.2683",
+          "published_close": "309.39"
+        },
+        {
+          "week": "2026-10-17",
+          "session": "2026-10-16",
+          "buy": "0.00",
+          "invested": "2166.76",
+          "shares": "7.2683",
+          "published_close": "292.26"
+        },
+        {
+          "week": "2026-10-24",
+          "session": "2026-10-23",
+          "buy": "0.00",
+          "invested": "2166.76",
+          "shares": "7.2683",
+          "published_close": "290.06"
+        },
+        {
+          "week": "2026-10-31",
+          "session": "2026-10-30",
+          "buy": "0.00",
+          "invested": "2166.76",
+          "shares": "7.2683",
+          "published_close": "284.34"
+        },
+        {
+          "week": "2026-11-07",
+          "session": "2026-11-06",
+          "buy": "0.00",
+          "invested": "2166.76",
+          "shares": "7.2683",
+          "published_close": "270.22"
+        },
+        {
+          "week": "2026-11-14",
+          "session": "2026-11-13",
+          "buy": "0.00",
+          "invested": "2166.76",
+          "shares": "7.2683",
+          "published_close": "279.97"
+        }
+      ]
+    }
+  }
+}
