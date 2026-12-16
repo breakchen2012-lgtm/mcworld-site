@@ -225,7 +225,7 @@ def png_history(dates, series, colors, yfmt, labelfmt=None, label_pos=None,
                 solid_capstyle='round', solid_joinstyle='round', zorder=3)
         ax.scatter([xs[-1]], [ys[-1]], s=30, color=col,
                    edgecolors='white', linewidths=1.1, zorder=4)
-        va, dy = ('bottom', 8) if pos == 'above' else ('top', -9)
+        va, dy = ('bottom', 12) if pos == 'above' else ('top', -14)
         ax.annotate(labelfmt(ys[-1]), (xs[-1], ys[-1]), fontsize=9.5,
                     color=col, fontweight='bold', ha='right', va=va,
                     xytext=(-4, dy), textcoords='offset points',
