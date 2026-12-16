@@ -284,222 +284,242 @@ html = '''<!DOCTYPE html>
 <title>简单致富之百万定投</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--ink:#17202e;--mut:#7c8798;--faint:#98a2b3;--line:#e7ecf2;--blue:#1f6fb2;
-  --navy:#173f63;--red:#c62828;--grn:#178a4c;--gold:#ffd76a}
+:root{--ink:#1a2433;--mut:#68758a;--faint:#8b96a8;--line:#dde3ec;
+  --blue:#1f6fb2;--navy:#0e2238;--red:#c62828;--grn:#178a4c;--accent:#d9232e}
 html{scroll-behavior:smooth}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",
-  "Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  background:linear-gradient(180deg,#eaf0f7 0,#f6f8fb 340px,#f6f8fb 100%);
-  color:var(--ink);padding:18px 14px 8px;max-width:920px;margin:0 auto;
-  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-.num,td,.hero-big,.mini-price{font-variant-numeric:tabular-nums;
+  "Hiragino Sans GB","Microsoft YaHei",sans-serif;background:#e9edf3;
+  color:var(--ink);-webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility}
+.page{max-width:1440px;margin:0 auto;padding:20px 24px 10px}
+td,.tile-num,.pos-num{font-variant-numeric:tabular-nums;
   font-feature-settings:"tnum" 1}
-header.top{background:linear-gradient(135deg,#14365a 0,#1f5c8f 62%,#2b74ad 100%);
-  color:#fff;border-radius:20px;padding:24px 22px 20px;margin-bottom:14px;
-  box-shadow:0 12px 28px rgba(23,63,99,.22)}
-header.top h1{font-size:23px;letter-spacing:1.5px;font-weight:800}
-header.top .sub{color:#c9ddef;font-size:12.5px;margin-top:9px;letter-spacing:.4px}
-.upd-row{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:15px}
-.upd-btn{display:inline-block;background:var(--gold);color:#173f63;border-radius:999px;
-  padding:8px 19px;font-size:13.5px;font-weight:800;text-decoration:none;
-  box-shadow:0 3px 10px rgba(0,0,0,.22);transition:transform .15s ease,box-shadow .15s ease}
-.upd-btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.26)}
-.upd-hint{color:#c9ddef;font-size:12px}
-.hero{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:12px;margin-bottom:14px}
-.hero-card{background:#fff;border:1px solid var(--line);border-radius:18px;
-  padding:17px 18px 15px;box-shadow:0 4px 16px rgba(23,50,80,.05)}
-.hero-label{font-size:12px;color:var(--mut);letter-spacing:1.2px;font-weight:600}
-.hero-big{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-top:6px}
-.hero-sub{font-size:12.5px;color:var(--mut);margin-top:7px;line-height:1.65}
-.mini-name{font-size:15px;font-weight:800;letter-spacing:.6px}
-.mini-name .dim{font-size:12px;color:var(--faint);font-weight:500;margin-left:5px}
-.mini-price{font-size:25px;font-weight:800;letter-spacing:-.4px;margin-top:7px}
-.mini-sub{font-size:12.5px;color:var(--mut);margin-top:7px;line-height:1.65}
-.pill{display:inline-block;padding:2.5px 10px;border-radius:999px;font-size:12px;
-  font-weight:700;white-space:nowrap;vertical-align:1px}
+header.top{background:linear-gradient(90deg,#0b1d30 0,#122c47 58%,#173a5c 100%);
+  color:#fff;border-radius:10px;padding:18px 22px;margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;gap:18px;
+  flex-wrap:wrap;border-bottom:3px solid var(--accent)}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.logo{flex:0 0 auto}
+header.top h1{font-size:21px;letter-spacing:1.2px;font-weight:800;white-space:nowrap}
+header.top .sub{color:#a9bfd6;font-size:12px;margin-top:5px;letter-spacing:.3px}
+.upd-row{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.upd-btn{display:inline-block;background:#ffd76a;color:#173f63;border-radius:6px;
+  padding:8px 18px;font-size:13.5px;font-weight:800;text-decoration:none;
+  transition:filter .15s ease}
+.upd-btn:hover{filter:brightness(1.07)}
+.upd-hint{color:#a9bfd6;font-size:11.5px;max-width:210px;line-height:1.5}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;
+  border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.tile{padding:16px 20px 14px;border-left:1px solid #edf1f6}
+.tile:first-child{border-left:none}
+.tile-label{font-size:11.5px;color:var(--mut);letter-spacing:1.4px;font-weight:600}
+.tile-num{font-size:29px;font-weight:800;letter-spacing:-.4px;line-height:1.2;margin-top:5px}
+.tile-sub{font-size:12px;color:var(--faint);margin-top:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 462px;gap:14px;
+  align-items:start}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;
+  padding:18px 20px;margin-bottom:14px}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  border-bottom:1px solid #edf1f6;padding-bottom:10px;margin-bottom:12px}
+.sec-head h3{font-size:16px;letter-spacing:.5px;font-weight:800;white-space:nowrap}
+.sec-head .dim{color:var(--faint);font-size:12px;font-weight:500;text-align:right}
+section h4{font-size:13px;color:#3d4c61;font-weight:700;margin:16px 0 2px;letter-spacing:.4px}
+.hsub{font-weight:400;color:var(--faint);font-size:12px}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+thead th{color:var(--mut);font-weight:600;padding:8px 8px;font-size:11.5px;
+  white-space:nowrap;letter-spacing:.6px;border-bottom:1px solid var(--line);
+  text-align:right;background:#fff}
+thead th:first-child{text-align:left}
+tbody td{padding:10px 8px;border-bottom:1px solid #f0f3f8;text-align:right;
+  white-space:nowrap;color:#2a3547;font-size:13.5px}
+tbody td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f7fafd}
+tbody td.lbl{font-weight:800;color:#24344a}
+.pos-name{font-weight:800;font-size:14px}
+#postab td{padding:10px 5px;font-size:12.5px}
+#postab th{padding:8px 5px;font-size:11px}
+.pos-sub{font-size:11px;color:var(--faint);margin-top:2px}
+.pos-pf{font-weight:700}
+.pos-pct{font-size:11.5px;margin-top:2px}
+.up{color:var(--red);font-weight:700}.down{color:var(--grn);font-weight:700}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;
+  font-weight:700;white-space:nowrap}
 .pill.up{color:var(--red);background:#fdecea}
 .pill.dn{color:var(--grn);background:#e4f5ea}
-.up{color:var(--red);font-weight:700}.down{color:var(--grn);font-weight:700}
-nav.quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-nav.quick a{background:#fff;border:1px solid var(--line);border-radius:999px;
-  padding:7.5px 15px;font-size:13px;color:#33506e;text-decoration:none;
-  box-shadow:0 1px 3px rgba(23,50,80,.04);font-weight:600}
-nav.quick a:hover{border-color:#c9d8e8;color:var(--navy)}
-section{background:#fff;border:1px solid var(--line);border-radius:18px;
-  padding:20px 18px;margin-bottom:14px;box-shadow:0 4px 16px rgba(23,50,80,.045)}
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
-  border-bottom:1px solid #eef2f7;padding-bottom:11px;margin-bottom:13px}
-.sec-head h3{font-size:17px;letter-spacing:.6px;font-weight:800}
-.sec-head .dim{color:var(--faint);font-size:12.5px;font-weight:500}
-.toplink{color:var(--faint);font-size:12.5px;text-decoration:none;white-space:nowrap}
-section h4{font-size:13.5px;color:#3d4c61;font-weight:700;margin:18px 0 4px;
-  letter-spacing:.4px}
-.hsub{font-weight:400;color:var(--faint);font-size:12px}
-.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:620px}
-thead th{background:#f4f7fb;color:#5b6b80;font-weight:700;padding:11px 12px;
-  font-size:12.5px;white-space:nowrap;letter-spacing:.5px;
-  border-bottom:1px solid var(--line)}
-tbody td{padding:11px 12px;border-bottom:1px solid #f0f3f8;text-align:right;
-  white-space:nowrap;color:#2a3547;font-size:14px}
-tbody tr:last-child td{border-bottom:none}
-tbody tr:hover td{background:#f8fafd}
-#indextab th,#indextab td,#sumtab th,#sumtab td,#buytab th,#buytab td{text-align:center}
-table.detail thead th{text-align:right}
-table.detail thead th:first-child{text-align:center}
-tbody td.lbl,tbody th:first-child{text-align:center}
-tbody td.lbl{font-weight:800;color:#24344a;letter-spacing:.4px}
-tbody tr.total td{background:#eef5fb;font-weight:800;font-size:15px}
-tbody tr.total td.lbl{color:var(--navy)}
-img.chart{width:100%;height:auto;display:block;margin-top:6px}
+.alloc{display:flex;align-items:center;gap:22px;padding:4px 2px}
+.alloc-legend{flex:1}
+.alloc-row{display:flex;align-items:center;gap:9px;padding:8px 0;
+  border-bottom:1px solid #f0f3f8;font-size:13.5px}
+.alloc-row:last-child{border-bottom:none}
+.alloc-dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+.alloc-name{font-weight:800}
+.alloc-val{margin-left:auto;text-align:right}
+.alloc-pct{color:var(--mut);font-size:12px;margin-left:8px}
+img.chart{width:100%;height:auto;display:block;margin-top:4px}
 .legend{display:flex;gap:18px;justify-content:center;font-size:12.5px;
   color:#7c8798;margin:4px 0 2px}
 .legend .swb{display:inline-block;width:16px;height:3px;border-radius:2px;
   margin-right:7px;vertical-align:middle}
 details{margin-top:2px}
-summary{cursor:pointer;color:#33506e;font-size:14.5px;font-weight:700;
+summary{cursor:pointer;color:#33506e;font-size:14px;font-weight:700;
   padding:10px 2px;list-style:none}
 summary::-webkit-details-marker{display:none}
 summary:before{content:"▸ ";font-size:12px;color:#aeb9c8}
 details[open] summary:before{content:"▾ "}
-table.detail{min-width:800px;font-size:12.5px}
-table.detail tbody td{padding:9px 11px;font-size:12.5px;color:#3d4c61}
+table.detail{min-width:820px;font-size:12.5px}
+table.detail tbody td{padding:8.5px 10px;font-size:12.5px;color:#3d4c61}
 table.detail tbody tr:last-child td{font-weight:800;background:#fff8e6}
-.btn{display:inline-block;background:linear-gradient(180deg,#2b74ad,#1f5c8f);color:#fff;
-  border:none;border-radius:11px;padding:11px 20px;font-size:14px;margin:4px 8px 4px 0;
-  cursor:pointer;font-weight:600;box-shadow:0 3px 9px rgba(31,92,143,.22)}
-.btn:hover{filter:brightness(1.06)}
-.btn-sm{padding:9px 16px;font-size:13px}
-.note{font-size:12.5px;color:var(--mut);line-height:1.95;margin-top:15px}
+.btn{display:inline-block;background:#173a5c;color:#fff;border:none;border-radius:6px;
+  padding:10px 18px;font-size:13.5px;margin:4px 8px 4px 0;cursor:pointer;font-weight:600}
+.btn:hover{background:#1f4c76}
+.btn-sm{padding:8px 15px;font-size:13px}
+.note{font-size:12.5px;color:var(--mut);line-height:1.95;margin-top:14px}
 .note b{color:var(--ink)}
-section.quote{background:linear-gradient(135deg,#fffdf6,#fff9ea);
-  border:1px solid #f0e2b6;padding:18px 20px}
-.quote .qmark{font-size:26px;color:#e3b93c;line-height:1;margin-bottom:5px}
-.quote .qtext{font-size:15.5px;line-height:1.9;color:#24344a;font-weight:600}
-.quote .qtext .en{display:block;font-weight:400;font-size:13px;color:#7c8798;
-  margin-top:6px;line-height:1.7}
-.quote .qauthor{text-align:right;font-size:12.5px;color:#9a8a5a;margin-top:10px;
-  letter-spacing:.5px}
-.brand{display:flex;align-items:center;gap:15px}
-.logo{flex:0 0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
-footer{text-align:center;color:#aeb9c8;font-size:12px;margin:24px 0 12px;letter-spacing:1px}
-@media(max-width:640px){
-  .hero{grid-template-columns:1fr 1fr}
-  .hero-card.main{grid-column:1/-1}
-  .hero-big{font-size:32px}.mini-price{font-size:22px}
-  header.top h1{font-size:20px}tbody td{font-size:13px}
-  section{padding:17px 14px}
-  #indextab,#sumtab,#buytab{min-width:0}
-  #indextab td,#sumtab td,#buytab td{padding:9px 4px;font-size:12px}
-  #indextab th,#sumtab th,#buytab th{padding:9px 5px;font-size:11.5px}
-  #buytab th:last-child,#buytab td:last-child{display:none}
-  .sec-head h3{white-space:nowrap}
+section.quote{background:#fffdf4;border-color:#eee3bd}
+.quote .qmark{font-size:24px;color:#dfb63a;line-height:1;margin-bottom:4px}
+.quote .qtext{font-size:15px;line-height:1.85;color:#24344a;font-weight:600}
+.quote .qtext .en{display:block;font-weight:400;font-size:12.5px;color:#7c8798;
+  margin-top:6px;line-height:1.65}
+.quote .qauthor{text-align:right;font-size:12px;color:#9a8a5a;margin-top:9px}
+footer{text-align:center;color:#9aa7ba;font-size:12px;margin:22px 0 12px;letter-spacing:1px}
+@media(max-width:1020px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .col-side{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .col-side section{margin-bottom:0}
+  .col-side .quote{grid-column:1/-1}
+}
+@media(max-width:680px){
+  .page{padding:12px 10px 6px}
+  .tiles{grid-template-columns:1fr 1fr}
+  .tile{border-top:1px solid #edf1f6}
+  .tile:nth-child(-n+2){border-top:none}
+  .tile:nth-child(3){border-left:none}
+  .tile-num{font-size:23px}
+  .col-side{grid-template-columns:minmax(0,1fr)}
+  header.top h1{font-size:19px;white-space:normal}
+  section{padding:16px 14px}
+  tbody td{font-size:12.5px;padding:9px 5px}
+  thead th{padding:8px 5px}
 }
 </style>
 </head>
 <body id="top">
+<div class="page">
 <header class="top">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 48 48" width="46" height="46" aria-hidden="true">
-      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#3a7ab5"/><stop offset="1" stop-color="#173f63"/>
-      </linearGradient></defs>
-      <rect x="1.5" y="1.5" width="45" height="45" rx="13" fill="url(#lg)"/>
-      <path d="M10 33 L19 25 L24 29 L37 15" stroke="#ffffff" stroke-width="3.6" fill="none"
+    <svg class="logo" viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">
+      <rect x="1.5" y="1.5" width="45" height="45" rx="9" fill="#12283f"/>
+      <path d="M10 33 L19 25 L24 29 L37 15" stroke="#ffffff" stroke-width="3.4" fill="none"
             stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M29.5 15 h7.5 v7.5" stroke="#FFD76A" stroke-width="3.6" fill="none"
+      <path d="M29.5 15 h7.5 v7.5" stroke="#d9232e" stroke-width="3.4" fill="none"
             stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="10" cy="33" r="2.8" fill="#FFD76A"/>
+      <circle cx="10" cy="33" r="2.7" fill="#ffd76a"/>
     </svg>
-    <div>
+    <div class="brand-text">
       <h1>简单致富之百万定投</h1>
       <div class="sub">VOO / QQQM 定投跟踪 · 每周六自动更新 · 价格截至 __PXDATE__ 收盘 · 投入快照截至 __SNAP__</div>
-      <div class="upd-row"><a class="upd-btn" target="_blank" rel="noopener" href="https://github.com/breakchen2012-lgtm/mcworld-site/actions/workflows/update-dca.yml">↻ 立即更新</a><span class="upd-hint">点开后点绿色 Run workflow，约 1 分钟后刷新本页</span></div>
     </div>
   </div>
-</header>
-__HERO__
-<section class="quote">
-  <div class="qmark">❝</div>
-__QUOTE__
-</section>
-<nav class="quick">
-  <a href="#idx">指数涨跌</a><a href="#dca">定投总览</a>
-  <a href="#combo">组合收益</a><a href="#voo">VOO</a><a href="#qqqm">QQQM</a>
-  <a href="#detail">每周明细</a><a href="#export">导出 CSV</a>
-</nav>
-
-<section id="idx">
-  <div class="sec-head"><h3>指数本周涨跌</h3><span class="dim">__IDX_RANGE__</span></div>
-  <div class="wrap"><table id="indextab">__TABLE_INDEX__</table></div>
-</section>
-
-<section id="buy">
-  <div class="sec-head"><h3>本周投入</h3><span class="dim">最近确认买入 · 快照截至 __SNAP__</span></div>
-  <div class="wrap"><table id="buytab">__TABLE_BUY__</table></div>
-</section>
-
-<section id="dca">
-  <div class="sec-head"><h3>定投总览</h3><span class="dim">VOO / QQQM</span></div>
-  <div class="wrap"><table id="sumtab">__TABLE_SUM__</table></div>
-</section>
-
-
-<section id="combo">
-  <div class="sec-head"><h3>组合收益率 <span class="dim">VOO + QQQM</span></h3><a class="toplink" href="#top">↑ 顶部</a></div>
-  <img src="__IMG_COMBO__" class="chart" alt="组合收益率">
-</section>
-
-<section id="voo">
-  <div class="sec-head"><h3>VOO <span class="dim">标普500</span></h3><a class="toplink" href="#top">↑ 顶部</a></div>
-  <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
-  <img src="__IMG_VOO_V__" class="chart" alt="VOO累计投入vs市值">
-  __LEGEND_V__
-  <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
-  <img src="__IMG_VOO_R__" class="chart" alt="VOO收益率">
-</section>
-
-<section id="qqqm">
-  <div class="sec-head"><h3>QQQM <span class="dim">纳斯达克100</span></h3><a class="toplink" href="#top">↑ 顶部</a></div>
-  <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
-  <img src="__IMG_QQQM_V__" class="chart" alt="QQQM累计投入vs市值">
-  __LEGEND_V__
-  <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
-  <img src="__IMG_QQQM_R__" class="chart" alt="QQQM收益率">
-</section>
-
-<section id="detail">
-  <div class="sec-head"><h3>每周明细</h3></div>
-  <details id="d-voo"><summary>VOO 每周明细</summary>
-    <div class="wrap"><table id="tb-voo" class="detail">__TABLE_VOO__</table></div>
-    <div style="margin-top:10px"><button class="btn btn-sm" onclick="dl('voo')">下载 VOO CSV</button></div>
-  </details>
-  <details id="d-qqqm"><summary>QQQM 每周明细</summary>
-    <div class="wrap"><table id="tb-qqqm" class="detail">__TABLE_QQ__</table></div>
-    <div style="margin-top:10px"><button class="btn btn-sm" onclick="dl('qqqm')">下载 QQQM CSV</button></div>
-  </details>
-</section>
-
-<section id="export"><h3 style="margin-bottom:10px">导出数据</h3>
-  <button class="btn" onclick="dl('voo')">下载 VOO 明细 (CSV)</button>
-  <button class="btn" onclick="dl('qqqm')">下载 QQQM 明细 (CSV)</button>
-  <div class="note">
-  <b>口径说明</b><br>
-  · 指数涨跌取对应 ETF 跟踪指数的近似值（VOO≈标普500、QQQM≈纳斯达克100）。<br>
-  · 定投均价 = 累计投入 ÷ 持有股数；利润 = 市值 − 累计投入 + 累计分红；收益率 = 利润 ÷ 累计投入。<br>
-  · VOO 含 2026-04-01 手动买入底仓（$1,336.22）；QQQM 无定投前持仓。SPY 不在统计内。<br>
-  · 本页面仅为个人记账，不构成投资建议。
+  <div class="upd-row">
+    <a class="upd-btn" target="_blank" rel="noopener"
+       href="https://github.com/breakchen2012-lgtm/mcworld-site/actions/workflows/update-dca.yml">↻ 立即更新</a>
+    <span class="upd-hint">点开后点绿色 Run workflow，约 1 分钟后刷新本页</span>
   </div>
-</section>
-<footer>简单致富之百万定投 · VOO / QQQM DCA</footer>
+</header>
+
+__TILES__
+
+<div class="layout">
+<main class="col-main">
+  <section id="combo">
+    <div class="sec-head"><h3>组合收益率 <span class="dim">VOO + QQQM · 全历史，每周</span></h3></div>
+    <img src="__IMG_COMBO__" class="chart" alt="组合收益率">
+  </section>
+
+  <section id="voo">
+    <div class="sec-head"><h3>VOO <span class="dim">标普500</span></h3></div>
+    <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
+    <img src="__IMG_VOO_V__" class="chart" alt="VOO累计投入vs市值">
+    __LEGEND_V__
+    <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
+    <img src="__IMG_VOO_R__" class="chart" alt="VOO收益率">
+  </section>
+
+  <section id="qqqm">
+    <div class="sec-head"><h3>QQQM <span class="dim">纳斯达克100</span></h3></div>
+    <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
+    <img src="__IMG_QQQM_V__" class="chart" alt="QQQM累计投入vs市值">
+    __LEGEND_V__
+    <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
+    <img src="__IMG_QQQM_R__" class="chart" alt="QQQM收益率">
+  </section>
+
+  <section id="detail">
+    <div class="sec-head"><h3>每周明细</h3></div>
+    <details id="d-voo"><summary>VOO 每周明细</summary>
+      <div class="wrap"><table id="tb-voo" class="detail">__TABLE_VOO__</table></div>
+      <div style="margin-top:10px"><button class="btn btn-sm" onclick="dl('voo')">下载 VOO CSV</button></div>
+    </details>
+    <details id="d-qqqm"><summary>QQQM 每周明细</summary>
+      <div class="wrap"><table id="tb-qqqm" class="detail">__TABLE_QQ__</table></div>
+      <div style="margin-top:10px"><button class="btn btn-sm" onclick="dl('qqqm')">下载 QQQM CSV</button></div>
+    </details>
+  </section>
+
+  <section id="export">
+    <div class="sec-head"><h3>导出数据</h3></div>
+    <button class="btn" onclick="dl('voo')">下载 VOO 明细 (CSV)</button>
+    <button class="btn" onclick="dl('qqqm')">下载 QQQM 明细 (CSV)</button>
+    <div class="note">
+    <b>口径说明</b><br>
+    · 指数涨跌取对应 ETF 跟踪指数的近似值（VOO≈标普500、QQQM≈纳斯达克100）。<br>
+    · 定投均价 = 累计投入 ÷ 持有股数；利润 = 市值 − 累计投入 + 累计分红；收益率 = 利润 ÷ 累计投入。<br>
+    · VOO 含 2026-04-01 手动买入底仓（$1,336.22）；QQQM 无定投前持仓。SPY 不在统计内。<br>
+    · 本页面仅为个人记账，不构成投资建议。
+    </div>
+  </section>
+</main>
+
+<aside class="col-side">
+  <section id="positions">
+    <div class="sec-head"><h3>持仓</h3><span class="dim">快照截至 __SNAP__</span></div>
+    __POSITIONS__
+  </section>
+
+  <section id="alloc">
+    <div class="sec-head"><h3>资产配置</h3><span class="dim">按市值</span></div>
+    __ALLOC__
+  </section>
+
+  <section id="idx">
+    <div class="sec-head"><h3>指数本周涨跌</h3><span class="dim">__IDX_RANGE__</span></div>
+    <div class="wrap"><table id="indextab">__TABLE_INDEX__</table></div>
+  </section>
+
+  <section id="buy">
+    <div class="sec-head"><h3>最近买入</h3><span class="dim">快照截至 __SNAP__</span></div>
+    <div class="wrap"><table id="buytab">__TABLE_BUY__</table></div>
+  </section>
+
+  <section class="quote">
+    <div class="qmark">❝</div>
+__QUOTE__
+  </section>
+</aside>
+</div>
+
+<footer>简单致富之百万定投 · VOO / QQQM DCA · 每周六更新</footer>
+</div>
 <script>
 const DATA = __DATA__;
 
 function dl(which){
   const t = DATA[which];
-  let csv = '日期,本周投入$,累计投入$,股数,收盘价$,市值$,本周涨跌$,本周涨跌幅,累计分红$,利润$,收益率\\n';
-  t.rows.forEach(r=>{ csv += [r.d, r.w.toFixed(2), r.c.toFixed(2), r.q, r.p.toFixed(2), r.v.toFixed(2), r.wk.toFixed(2), (r.wkr*100).toFixed(2)+'%', r.div.toFixed(2), r.pf.toFixed(2), (r.r*100).toFixed(2)+'%'].join(',') + '\\n'; });
-  const blob = new Blob(['\\ufeff' + csv], {type:'text/csv;charset=utf-8'});
+  let csv = '日期,本周投入$,累计投入$,股数,收盘价$,市值$,本周涨跌$,本周涨跌幅,累计分红$,利润$,收益率\n';
+  t.rows.forEach(r=>{ csv += [r.d, r.w.toFixed(2), r.c.toFixed(2), r.q, r.p.toFixed(2), r.v.toFixed(2), r.wk.toFixed(2), (r.wkr*100).toFixed(2)+'%', r.div.toFixed(2), r.pf.toFixed(2), (r.r*100).toFixed(2)+'%'].join(',') + '\n'; });
+  const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = t.ticker + '_dca_weekly.csv';
@@ -579,26 +599,77 @@ def _quote_html():
 def _m(x):
     return f'{x:,.2f}'
 
-def _hero_html():
+def _tiles_html():
     tv = vr['v'] + qr['v']; tc = vr['c'] + qr['c']; tpf = vr['pf'] + qr['pf']
     tr = tpf / tc if tc else 0
     cls = 'up' if tpf >= 0 else 'down'
-    pill = 'up' if tpf >= 0 else 'dn'
-    cards = [f'<div class="hero-card main"><div class="hero-label">组合市值 · VOO + QQQM</div>'
-             f'<div class="hero-big">${tv:,.2f}</div>'
-             f'<div class="hero-sub">累计投入 ${tc:,.2f} · 累计收益 '
-             f'<span class="{cls}">{_sgn_dollar(tpf)}</span> '
-             f'<span class="pill {pill}">{_pct(tr)}</span></div></div>']
+    tiles = [
+        ('组合市值', f'${tv:,.2f}', 'VOO + QQQM', ''),
+        ('累计投入', f'${tc:,.2f}', f'快照截至 {SNAPSHOT_DATE}', ''),
+        ('累计收益', _sgn_dollar(tpf), '含分红 $0.94', cls),
+        ('累计收益率', _pct(tr), '红涨绿跌', cls),
+    ]
+    h = ['<div class="tiles">']
+    for label, num, sub, c in tiles:
+        h.append(f'<div class="tile"><div class="tile-label">{label}</div>'
+                 f'<div class="tile-num {c}">{num}</div>'
+                 f'<div class="tile-sub">{sub}</div></div>')
+    return ''.join(h) + '</div>'
+
+def _positions_html():
+    h = ['<div class="wrap"><table id="postab"><thead><tr><th>标的</th><th>股数</th>'
+         '<th>均价</th><th>现价</th><th>市值</th><th>盈亏</th></tr></thead><tbody>']
     for t, label in ((voo, '标普500'), (qqqm, '纳斯达克100')):
         r = t['rows'][-1]
-        pc = 'up' if r['r'] >= 0 else 'dn'
-        cards.append(
-            f'<div class="hero-card"><div class="mini-name">{t["ticker"]}'
-            f'<span class="dim">{label}</span></div>'
-            f'<div class="mini-price">${r["p"]:,.2f}</div>'
-            f'<div class="mini-sub">市值 ${r["v"]:,.2f} · '
-            f'<span class="pill {pc}">{_pct(r["r"])}</span></div></div>')
-    return '<div class="hero">' + ''.join(cards) + '</div>'
+        avg = r['c'] / r['q']
+        pc = 'up' if r['pf'] >= 0 else 'down'
+        h.append(
+            f'<tr><td><div class="pos-name">{t["ticker"]}</div>'
+            f'<div class="pos-sub">{label}</div></td>'
+            f'<td>{r["q"]:.4f}</td><td>{_m(avg)}</td><td>{_m(r["p"])}</td>'
+            f'<td>{_m(r["v"])}</td>'
+            f'<td><div class="pos-pf {pc}">{_sgn_dollar(r["pf"])}</div>'
+            f'<div class="pos-pct {pc}">{_pct(r["r"])}</div></td></tr>')
+    tv = vr['v'] + qr['v']; tpf = vr['pf'] + qr['pf']
+    tc = vr['c'] + qr['c']; tr = tpf / tc if tc else 0
+    pc = 'up' if tpf >= 0 else 'down'
+    h.append(
+        f'<tr><td><div class="pos-name">全部</div></td><td>—</td><td>—</td><td>—</td>'
+        f'<td><b>{_m(tv)}</b></td>'
+        f'<td><div class="pos-pf {pc}">{_sgn_dollar(tpf)}</div>'
+        f'<div class="pos-pct {pc}">{_pct(tr)}</div></td></tr>')
+    return ''.join(h) + '</tbody></table></div>'
+
+def _alloc_html():
+    tv = vr['v'] + qr['v']
+    parts = [(voo, '#1f6fb2'), (qqqm, '#e08a2e')]
+    circ = 2 * 3.14159265 * 54
+    segs = []
+    offset = circ * 0.25
+    rows = []
+    for t, col in parts:
+        share = t['rows'][-1]['v'] / tv if tv else 0
+        seg = share * circ
+        segs.append(
+            f'<circle cx="70" cy="70" r="54" fill="none" stroke="{col}" '
+            f'stroke-width="17" stroke-dasharray="{max(seg - 2, 0):.1f} {circ:.1f}" '
+            f'stroke-dashoffset="{offset:.1f}"/>')
+        offset -= seg
+        rows.append(
+            f'<div class="alloc-row"><span class="alloc-dot" '
+            f'style="background:{col}"></span>'
+            f'<span class="alloc-name">{t["ticker"]}</span>'
+            f'<span class="alloc-val">${t["rows"][-1]["v"]:,.2f}'
+            f'<span class="alloc-pct">{share * 100:.1f}%</span></span></div>')
+    svg = ('<svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">'
+           '<circle cx="70" cy="70" r="54" fill="none" stroke="#edf1f6" '
+           'stroke-width="17"/>' + ''.join(segs) +
+           f'<text x="70" y="66" text-anchor="middle" font-size="12" '
+           f'fill="#8b96a8">总市值</text>'
+           f'<text x="70" y="86" text-anchor="middle" font-size="16" '
+           f'font-weight="800" fill="#1a2433">${tv:,.0f}</text></svg>')
+    return ('<div class="alloc">' + svg + '<div class="alloc-legend">'
+            + ''.join(rows) + '</div></div>')
 
 def _table_index():
     h = [f'<thead><tr><th></th><th>{PREV_FRI.month}\u6708{PREV_FRI.day}\u65e5\u6536\u76d8</th>'
@@ -610,9 +681,8 @@ def _table_index():
     return ''.join(h) + '</tbody>'
 
 def _table_buy():
-    h = ['<thead><tr><th></th><th>\u6295\u5165\u65e5\u671f</th><th>\u6295\u5165\u91d1\u989d $</th>'
-         '<th>\u4e70\u5165\u4ef7\u683c $</th><th>\u4e70\u5165\u80a1\u6570</th><th>\u81f3\u4eca\u6da8\u8dcc</th>'
-         '<th>\u7d2f\u8ba1\u671f\u6570</th></tr></thead><tbody>']
+    h = ['<thead><tr><th></th><th>\u65e5\u671f</th><th>\u91d1\u989d</th>'
+         '<th>\u4e70\u5165\u4ef7</th><th>\u81f3\u4eca\u6da8\u8dcc</th></tr></thead><tbody>']
     for b in recent_buys:
         t = voo if b['ticker'] == 'VOO' else qqqm
         now = t['rows'][-1]['p']
@@ -620,8 +690,8 @@ def _table_buy():
         c = 'up' if chg >= 0 else 'down'
         m, dd = b['date'][5:].split('-')
         h.append(f'<tr><td class="lbl">{b["ticker"]}</td><td>{int(m)}\u6708{int(dd)}\u65e5</td>'
-                 f'<td>{_m(b["cost"])}</td><td>{_m(b["px"])}</td><td>{b["qty"]:.4f}</td>'
-                 f'<td class="{c}">{_pct(chg)}</td><td>\u7b2c{b["n"]}\u671f</td></tr>')
+                 f'<td>{_m(b["cost"])}</td><td>{_m(b["px"])}</td>'
+                 f'<td class="{c}">{_pct(chg)}</td></tr>')
     return ''.join(h) + '</tbody>'
 
 def _table_sum():
@@ -665,7 +735,9 @@ def _table_detail(t):
     return ''.join(h) + '</tbody>'
 
 html = html.replace('__PXDATE__', PX_DATE).replace('__SNAP__', SNAPSHOT_DATE)
-html = html.replace('__HERO__', _hero_html())
+html = html.replace('__TILES__', _tiles_html())
+html = html.replace('__POSITIONS__', _positions_html())
+html = html.replace('__ALLOC__', _alloc_html())
 html = html.replace('__QUOTE__', _quote_html())
 html = html.replace('__IDX_RANGE__',
                     f'{PREV_FRI.month}\u6708{PREV_FRI.day}\u65e5\u6536\u76d8 \u2192 '
@@ -680,7 +752,8 @@ out = os.path.join(BASE, "index.html")
 open(out, "w", encoding="utf-8").write(html)
 print("wrote", out, len(html), "bytes; imgs:", html.count("data:image/png"))
 assert "__IMG" not in html and "__DATA__" not in html and "__LEGEND" not in html \
-    and "__PXDATE__" not in html and "__SNAP__" not in html and "__HERO__" not in html \
+    and "__PXDATE__" not in html and "__SNAP__" not in html and "__TILES__" not in html \
+    and "__POSITIONS__" not in html and "__ALLOC__" not in html \
     and "__QUOTE__" not in html \
     and "__TABLE" not in html and "__IDX_RANGE__" not in html
 for t in (voo, qqqm):
