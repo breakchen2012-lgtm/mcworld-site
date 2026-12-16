@@ -241,7 +241,7 @@ tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:#f7fafd}
 tbody td.lbl{font-weight:800;color:#24344a}
 .pos-name{font-weight:800;font-size:14px}
-#postab td{padding:10px 5px;font-size:12.5px}
+#postab td{padding:10px 4px;font-size:12px}
 #postab th{padding:8px 5px;font-size:11px}
 .pos-sub{font-size:11px;color:var(--faint);margin-top:2px}
 .pos-pf{font-weight:700}
@@ -369,25 +369,25 @@ __TILES__
 <div class="layout">
 <main class="col-main">
   <section id="combo">
-    <div class="sec-head"><h3>组合收益率 <span class="dim">VOO + QQQM · 全历史，每周</span></h3></div>
+    <div class="sec-head"><h3>组合收益率 <span class="dim">VOO + QQQM · 每周</span></h3></div>
     <div class="chart-box" data-chart="combo"></div>
   </section>
 
   <section id="voo">
     <div class="sec-head"><h3>VOO <span class="dim">标普500</span></h3></div>
-    <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
+    <h4>累计投入 vs 市值<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="voo_v"></div>
     __LEGEND_V__
-    <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
+    <h4>收益率<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="voo_r"></div>
   </section>
 
   <section id="qqqm">
     <div class="sec-head"><h3>QQQM <span class="dim">纳斯达克100</span></h3></div>
-    <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
+    <h4>累计投入 vs 市值<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="qqqm_v"></div>
     __LEGEND_V__
-    <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
+    <h4>收益率<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="qqqm_r"></div>
   </section>
 
@@ -574,7 +574,7 @@ function drawAll(){ document.querySelectorAll('.chart-box').forEach(drawChart); 
 function drawSparks(){
   document.querySelectorAll('canvas.spark').forEach(cv=>{
     const data=CHARTS.sparks[cv.dataset.ticker]; if(!data) return;
-    const dpr=window.devicePixelRatio||1, W=74, H=26;
+    const dpr=window.devicePixelRatio||1, W=58, H=26;
     cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
     const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
     const lo=Math.min(...data), hi=Math.max(...data), span=(hi-lo)||1;
@@ -713,7 +713,7 @@ def _positions_html():
             f'<td>{_m(r["v"])}</td>'
             f'<td><div class="pos-pf {pc}">{_sgn_dollar(r["pf"])}</div>'
             f'<div class="pos-pct {pc}">{_pct(r["r"])}</div></td>'
-            f'<td><canvas class="spark" width="74" height="26" data-ticker="{t["ticker"]}"></canvas></td></tr>')
+            f'<td><canvas class="spark" width="58" height="26" data-ticker="{t["ticker"]}"></canvas></td></tr>')
     tv = vr['v'] + qr['v']; tpf = vr['pf'] + qr['pf']
     tc = vr['c'] + qr['c']; tr = tpf / tc if tc else 0
     pc = 'up' if tpf >= 0 else 'down'
