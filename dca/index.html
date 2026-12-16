@@ -60,7 +60,7 @@ tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:#f7fafd}
 tbody td.lbl{font-weight:800;color:#24344a}
 .pos-name{font-weight:800;font-size:14px}
-#postab td{padding:10px 5px;font-size:12.5px}
+#postab td{padding:10px 4px;font-size:12px}
 #postab th{padding:8px 5px;font-size:11px}
 .pos-sub{font-size:11px;color:var(--faint);margin-top:2px}
 .pos-pf{font-weight:700}
@@ -188,25 +188,25 @@ footer{text-align:center;color:#9aa7ba;font-size:12px;margin:22px 0 12px;letter-
 <div class="layout">
 <main class="col-main">
   <section id="combo">
-    <div class="sec-head"><h3>组合收益率 <span class="dim">VOO + QQQM · 全历史，每周</span></h3></div>
+    <div class="sec-head"><h3>组合收益率 <span class="dim">VOO + QQQM · 每周</span></h3></div>
     <div class="chart-box" data-chart="combo"></div>
   </section>
 
   <section id="voo">
     <div class="sec-head"><h3>VOO <span class="dim">标普500</span></h3></div>
-    <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
+    <h4>累计投入 vs 市值<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="voo_v"></div>
     <div class="legend"><span><i class="swb" style="background:#9db2c8"></i>累计投入 $</span><span><i class="swb" style="background:#1f6fb2"></i>市值 $</span></div>
-    <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
+    <h4>收益率<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="voo_r"></div>
   </section>
 
   <section id="qqqm">
     <div class="sec-head"><h3>QQQM <span class="dim">纳斯达克100</span></h3></div>
-    <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
+    <h4>累计投入 vs 市值<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="qqqm_v"></div>
     <div class="legend"><span><i class="swb" style="background:#9db2c8"></i>累计投入 $</span><span><i class="swb" style="background:#1f6fb2"></i>市值 $</span></div>
-    <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
+    <h4>收益率<span class="hsub">（每周）</span></h4>
     <div class="chart-box" data-chart="qqqm_r"></div>
   </section>
 
@@ -239,7 +239,7 @@ footer{text-align:center;color:#9aa7ba;font-size:12px;margin:22px 0 12px;letter-
 <aside class="col-side">
   <section id="positions">
     <div class="sec-head"><h3>持仓</h3><span class="dim">快照截至 2026-09-30</span></div>
-    <div class="wrap"><table id="postab"><thead><tr><th>标的</th><th>股数</th><th>均价</th><th>现价</th><th>市值</th><th>盈亏</th><th>走势</th></tr></thead><tbody><tr><td><div class="pos-name">VOO</div><div class="pos-sub">标普500</div></td><td>5.3158</td><td>658.93</td><td>633.02</td><td>3,365.01</td><td><div class="pos-pf down">−$136.77</div><div class="pos-pct down">-3.90%</div></td><td><canvas class="spark" width="74" height="26" data-ticker="VOO"></canvas></td></tr><tr><td><div class="pos-name">QQQM</div><div class="pos-sub">纳斯达克100</div></td><td>7.2683</td><td>298.11</td><td>257.95</td><td>1,874.86</td><td><div class="pos-pf down">−$291.90</div><div class="pos-pct down">-13.47%</div></td><td><canvas class="spark" width="74" height="26" data-ticker="QQQM"></canvas></td></tr><tr><td><div class="pos-name">全部</div></td><td>—</td><td>—</td><td>—</td><td><b>5,239.87</b></td><td><div class="pos-pf down">−$428.67</div><div class="pos-pct down">-7.56%</div></td><td>—</td></tr></tbody></table></div>
+    <div class="wrap"><table id="postab"><thead><tr><th>标的</th><th>股数</th><th>均价</th><th>现价</th><th>市值</th><th>盈亏</th><th>走势</th></tr></thead><tbody><tr><td><div class="pos-name">VOO</div><div class="pos-sub">标普500</div></td><td>5.3158</td><td>658.93</td><td>633.02</td><td>3,365.01</td><td><div class="pos-pf down">−$136.77</div><div class="pos-pct down">-3.90%</div></td><td><canvas class="spark" width="58" height="26" data-ticker="VOO"></canvas></td></tr><tr><td><div class="pos-name">QQQM</div><div class="pos-sub">纳斯达克100</div></td><td>7.2683</td><td>298.11</td><td>257.95</td><td>1,874.86</td><td><div class="pos-pf down">−$291.90</div><div class="pos-pct down">-13.47%</div></td><td><canvas class="spark" width="58" height="26" data-ticker="QQQM"></canvas></td></tr><tr><td><div class="pos-name">全部</div></td><td>—</td><td>—</td><td>—</td><td><b>5,239.87</b></td><td><div class="pos-pf down">−$428.67</div><div class="pos-pct down">-7.56%</div></td><td>—</td></tr></tbody></table></div>
   </section>
 
   <section id="alloc">
@@ -394,7 +394,7 @@ function drawAll(){ document.querySelectorAll('.chart-box').forEach(drawChart); 
 function drawSparks(){
   document.querySelectorAll('canvas.spark').forEach(cv=>{
     const data=CHARTS.sparks[cv.dataset.ticker]; if(!data) return;
-    const dpr=window.devicePixelRatio||1, W=74, H=26;
+    const dpr=window.devicePixelRatio||1, W=58, H=26;
     cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
     const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
     const lo=Math.min(...data), hi=Math.max(...data), span=(hi-lo)||1;
