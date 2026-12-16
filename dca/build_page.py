@@ -170,104 +170,7 @@ for t in ('VOO', 'QQQM'):
 data['recent_buys'] = recent_buys
 data_json = json.dumps(data, ensure_ascii=False)
 
-# ---------------- charts (ASCII only inside images) ----------------
-import matplotlib
-matplotlib.use('Agg')
-import matplotlib.pyplot as plt
-import io, base64
-from PIL import Image
-plt.rcParams['font.family'] = 'DejaVu Sans'
-DPI, FS = 170, (6.4, 2.55)
-
-def _png(fig):
-    fig.tight_layout(pad=0.55)
-    buf = io.BytesIO()
-    fig.savefig(buf, format='png', bbox_inches='tight', facecolor='white')
-    plt.close(fig)
-    buf.seek(0)
-    im = Image.open(buf).convert('P', palette=Image.ADAPTIVE, colors=256)
-    out = io.BytesIO()
-    im.save(out, format='PNG', optimize=True)
-    return 'data:image/png;base64,' + base64.b64encode(out.getvalue()).decode()
-
-def png_history(dates, series, colors, yfmt, labelfmt=None, label_pos=None,
-                zero_line=False, dashed=None, fill=None):
-    """Thin, quiet weekly line chart; only the last point is marked."""
-    labelfmt = labelfmt or yfmt
-    label_pos = label_pos or ['above'] * len(series)
-    dashed = dashed or [False] * len(series)
-    fill = fill or [False] * len(series)
-    fig, ax = plt.subplots(figsize=FS, dpi=DPI)
-    fig.patch.set_facecolor('white')
-    ax.set_facecolor('white')
-    ax.grid(True, axis='y', color='#edf1f6', linewidth=0.6)
-    ax.set_axisbelow(True)
-    for sp in ax.spines.values():
-        sp.set_visible(False)
-    ax.tick_params(length=0, pad=5)
-    xs = list(range(len(dates)))
-    step = max(1, (len(dates) - 1) // 5)
-    ax.set_xticks(xs[::step])
-    ax.set_xticklabels([d[5:] for d in dates[::step]], fontsize=8.5,
-                       color='#98a2b3')
-    ax.margins(x=0.012, y=0.20)
-    if zero_line:
-        ax.axhline(0, color='#c7d0dc', linewidth=0.8, linestyle=(0, (4, 3)),
-                   zorder=1)
-    for ys, col, pos, dash, do_fill in zip(series, colors, label_pos,
-                                           dashed, fill):
-        if do_fill:
-            base = 0 if zero_line else min(ys) - (max(ys) - min(ys)) * 0.08
-            ax.fill_between(xs, ys, base, color=col, alpha=0.07, zorder=1,
-                            linewidth=0)
-        ax.plot(xs, ys, color=col, linewidth=1.35,
-                linestyle=(0, (4, 2.5)) if dash else '-',
-                solid_capstyle='round', solid_joinstyle='round', zorder=3)
-        ax.scatter([xs[-1]], [ys[-1]], s=30, color=col,
-                   edgecolors='white', linewidths=1.1, zorder=4)
-        va, dy = ('bottom', 12) if pos == 'above' else ('top', -14)
-        ax.annotate(labelfmt(ys[-1]), (xs[-1], ys[-1]), fontsize=9.5,
-                    color=col, fontweight='bold', ha='right', va=va,
-                    xytext=(-4, dy), textcoords='offset points',
-                    bbox=dict(boxstyle='round,pad=0.32', fc='white',
-                              ec='#e2e8f0', alpha=0.96))
-    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: yfmt(v)))
-    for label in ax.get_yticklabels():
-        label.set_fontsize(8.5)
-        label.set_color('#98a2b3')
-    return _png(fig)
-
-def money_fmt(v):
-    a = abs(v)
-    s = f'${a:,.0f}' if a >= 1000 else f'${a:.0f}'
-    return ('-' if v < 0 else '') + s
-
-def pct_fmt(v):
-    return f'{v*100:+.1f}%'
-
-def _sign_color(v):
-    return '#c62828' if v >= 0 else '#178a4c'
-
 vr, qr = voo['rows'][-1], qqqm['rows'][-1]
-charts = {}
-for key, t in (('voo', voo), ('qqqm', qqqm)):
-    dates = [r['d'] for r in t['rows']]
-    charts[key + '_v'] = png_history(
-        dates, [[r['c'] for r in t['rows']], [r['v'] for r in t['rows']]],
-        ['#9db2c8', '#1f6fb2'], money_fmt,
-        labelfmt=lambda v: f'${v:,.0f}', label_pos=['below', 'above'],
-        dashed=[True, False], fill=[False, True])
-    charts[key + '_r'] = png_history(
-        dates, [[r['r'] for r in t['rows']]],
-        [_sign_color(t['rows'][-1]['r'])], pct_fmt,
-        labelfmt=lambda v: f'{v*100:+.2f}%', zero_line=True, fill=[True])
-# combined portfolio return: (voo_pf + qqqm_pf) / (voo_c + qqqm_c)
-combo_dates = [r['d'] for r in voo['rows']]
-combo_r = [round((rv['pf'] + rq['pf']) / (rv['c'] + rq['c']), 4)
-           for rv, rq in zip(voo['rows'], qqqm['rows'])]
-charts['combo'] = png_history(
-    combo_dates, [combo_r], [_sign_color(combo_r[-1])], pct_fmt,
-    labelfmt=lambda v: f'{v*100:+.2f}%', zero_line=True, fill=[True])
 
 def legend(items):
     h = '<div class="legend">'
@@ -358,6 +261,29 @@ tbody td.lbl{font-weight:800;color:#24344a}
 .alloc-val{margin-left:auto;text-align:right}
 .alloc-pct{color:var(--mut);font-size:12px;margin-left:8px}
 img.chart{width:100%;height:auto;display:block;margin-top:4px}
+.chart-box{position:relative;width:100%;margin-top:4px;cursor:crosshair;overflow:hidden}
+.chart-box canvas{display:block}
+.chart-tip{position:absolute;display:none;background:rgba(14,34,56,.94);color:#e8f0f8;
+  border-radius:7px;padding:8px 11px;font-size:12px;line-height:1.7;pointer-events:none;
+  z-index:5;white-space:nowrap;box-shadow:0 6px 18px rgba(14,34,56,.3);
+  font-variant-numeric:tabular-nums}
+.tip-date{color:#9db8d2;font-size:11px;margin-bottom:1px}
+.tip-dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.range-row{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  flex-wrap:wrap;margin-bottom:14px}
+.range-title{font-size:13px;color:var(--mut);font-weight:600;letter-spacing:.5px}
+.range-group{display:flex;background:#fff;border:1px solid var(--line);
+  border-radius:7px;overflow:hidden}
+.range-btn{border:none;background:#fff;padding:8px 18px;font-size:13px;cursor:pointer;
+  color:var(--mut);font-weight:600;border-left:1px solid #edf1f6}
+.range-btn:first-child{border-left:none}
+.range-btn:hover{color:var(--ink)}
+.range-btn.active{background:#173a5c;color:#fff}
+.plan-row{display:flex;justify-content:space-between;padding:9px 0;
+  border-bottom:1px solid #f0f3f8;font-size:13.5px}
+.plan-row:last-child{border-bottom:none}
+.plan-k{color:var(--mut)}
+.plan-v{font-weight:700;font-variant-numeric:tabular-nums}
 .legend{display:flex;gap:18px;justify-content:center;font-size:12.5px;
   color:#7c8798;margin:4px 0 2px}
 .legend .swb{display:inline-block;width:16px;height:3px;border-radius:2px;
@@ -431,29 +357,38 @@ footer{text-align:center;color:#9aa7ba;font-size:12px;margin:22px 0 12px;letter-
 
 __TILES__
 
+<div class="range-row">
+  <span class="range-title">图表时间范围（全部图表同步）</span>
+  <div class="range-group">
+    <button class="range-btn" data-range="5">近1月</button>
+    <button class="range-btn" data-range="13">近3月</button>
+    <button class="range-btn active" data-range="0">全部</button>
+  </div>
+</div>
+
 <div class="layout">
 <main class="col-main">
   <section id="combo">
     <div class="sec-head"><h3>组合收益率 <span class="dim">VOO + QQQM · 全历史，每周</span></h3></div>
-    <img src="__IMG_COMBO__" class="chart" alt="组合收益率">
+    <div class="chart-box" data-chart="combo"></div>
   </section>
 
   <section id="voo">
     <div class="sec-head"><h3>VOO <span class="dim">标普500</span></h3></div>
     <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
-    <img src="__IMG_VOO_V__" class="chart" alt="VOO累计投入vs市值">
+    <div class="chart-box" data-chart="voo_v"></div>
     __LEGEND_V__
     <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
-    <img src="__IMG_VOO_R__" class="chart" alt="VOO收益率">
+    <div class="chart-box" data-chart="voo_r"></div>
   </section>
 
   <section id="qqqm">
     <div class="sec-head"><h3>QQQM <span class="dim">纳斯达克100</span></h3></div>
     <h4>累计投入 vs 市值<span class="hsub">（全历史，每周）</span></h4>
-    <img src="__IMG_QQQM_V__" class="chart" alt="QQQM累计投入vs市值">
+    <div class="chart-box" data-chart="qqqm_v"></div>
     __LEGEND_V__
     <h4>收益率<span class="hsub">（全历史，每周）</span></h4>
-    <img src="__IMG_QQQM_R__" class="chart" alt="QQQM收益率">
+    <div class="chart-box" data-chart="qqqm_r"></div>
   </section>
 
   <section id="detail">
@@ -503,6 +438,11 @@ __TILES__
     <div class="wrap"><table id="buytab">__TABLE_BUY__</table></div>
   </section>
 
+  <section id="plan">
+    <div class="sec-head"><h3>定投计划</h3><span class="dim">执行中</span></div>
+    __PLAN__
+  </section>
+
   <section class="quote">
     <div class="qmark">❝</div>
 __QUOTE__
@@ -517,24 +457,164 @@ const DATA = __DATA__;
 
 function dl(which){
   const t = DATA[which];
-  let csv = '日期,本周投入$,累计投入$,股数,收盘价$,市值$,本周涨跌$,本周涨跌幅,累计分红$,利润$,收益率\n';
-  t.rows.forEach(r=>{ csv += [r.d, r.w.toFixed(2), r.c.toFixed(2), r.q, r.p.toFixed(2), r.v.toFixed(2), r.wk.toFixed(2), (r.wkr*100).toFixed(2)+'%', r.div.toFixed(2), r.pf.toFixed(2), (r.r*100).toFixed(2)+'%'].join(',') + '\n'; });
+  let csv = '日期,本周投入$,累计投入$,股数,收盘价$,市值$,本周涨跌$,本周涨跌幅,累计分红$,利润$,收益率\\n';
+  t.rows.forEach(r=>{ csv += [r.d, r.w.toFixed(2), r.c.toFixed(2), r.q, r.p.toFixed(2), r.v.toFixed(2), r.wk.toFixed(2), (r.wkr*100).toFixed(2)+'%', r.div.toFixed(2), r.pf.toFixed(2), (r.r*100).toFixed(2)+'%'].join(',') + '\\n'; });
   const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = t.ticker + '_dca_weekly.csv';
   a.click();
 }
+const CHARTS = __SERIES__;
+let RANGE = 0; // 0 = all, else last N points
+
+function fmtMoney(v){ return (v<0?'-$':'$') + Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0}); }
+function fmtPct(v){ return (v*100>=0?'+':'') + (v*100).toFixed(2) + '%'; }
+function fmtVal(type,v){ return type==='pct' ? fmtPct(v) : fmtMoney(v); }
+
+function drawChart(box){
+  const cfg = CHARTS[box.dataset.chart];
+  if(!cfg) return;
+  const n = cfg.dates.length;
+  const start = RANGE>0 ? Math.max(0, n-RANGE) : 0;
+  const dates = cfg.dates.slice(start);
+  const lines = cfg.lines.map(l=>({...l, data:l.data.slice(start)}));
+  const W = box.clientWidth, H = box.clientWidth < 560 ? 205 : 255;
+  const dpr = window.devicePixelRatio || 1;
+  let canvas = box.querySelector('canvas');
+  if(!canvas){ canvas = document.createElement('canvas'); box.appendChild(canvas);
+    const tip = document.createElement('div'); tip.className='chart-tip'; box.appendChild(tip); }
+  canvas.width = W*dpr; canvas.height = H*dpr;
+  canvas.style.width = '100%'; canvas.style.height = H+'px';
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr,dpr);
+  const padL=52, padR=30, padT=16, padB=26;
+  const iw=W-padL-padR, ih=H-padT-padB;
+  let lo=Infinity, hi=-Infinity;
+  lines.forEach(l=>l.data.forEach(v=>{ lo=Math.min(lo,v); hi=Math.max(hi,v); }));
+  if(cfg.zero){ lo=Math.min(lo,0); hi=Math.max(hi,0); }
+  const span=(hi-lo)||1; lo-=span*0.10; hi+=span*0.14;
+  const X=i=>padL + (dates.length<2?iw/2:iw*i/(dates.length-1));
+  const Y=v=>padT + ih*(1-(v-lo)/(hi-lo));
+  ctx.clearRect(0,0,W,H);
+  ctx.font='11px -apple-system,"PingFang SC",sans-serif';
+  // grid + y labels
+  for(let g=0; g<=4; g++){
+    const v=lo+(hi-lo)*g/4, y=Y(v);
+    ctx.strokeStyle='#edf1f6'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillStyle='#98a2b3'; ctx.textAlign='right'; ctx.textBaseline='middle';
+    ctx.fillText(cfg.type==='pct' ? ((v*100>=0?'+':'')+(v*100).toFixed(1)+'%') : fmtMoney(v), padL-7, y);
+  }
+  if(cfg.zero && lo<0 && hi>0){
+    ctx.strokeStyle='#c7d0dc'; ctx.setLineDash([4,3]);
+    ctx.beginPath(); ctx.moveTo(padL,Y(0)); ctx.lineTo(W-padR,Y(0)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // x labels
+  ctx.fillStyle='#98a2b3'; ctx.textAlign='center'; ctx.textBaseline='top';
+  const step=Math.max(1, Math.ceil(dates.length/6));
+  dates.forEach((d,i)=>{ if(i%step===0 || i===dates.length-1)
+    ctx.fillText(d.slice(5), Math.min(Math.max(X(i),padL+14),W-padR-14), H-padB+7); });
+  const hover = box._hover;
+  lines.forEach(l=>{
+    const col = l.colorBySign ? (l.data[l.data.length-1]>=0 ? '#c62828' : '#178a4c') : l.color;
+    l._col = col;
+    if(l.fill){
+      const base = cfg.zero ? Y(0) : padT+ih;
+      const grad = ctx.createLinearGradient(0,padT,0,padT+ih);
+      grad.addColorStop(0, col+'2e'); grad.addColorStop(1, col+'05');
+      ctx.beginPath();
+      l.data.forEach((v,i)=> i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+      ctx.lineTo(X(l.data.length-1), base); ctx.lineTo(X(0), base);
+      ctx.closePath(); ctx.fillStyle=grad; ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.lineJoin='round'; ctx.lineCap='round';
+    ctx.setLineDash(l.dashed?[4,3]:[]);
+    l.data.forEach((v,i)=> i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));
+    ctx.stroke(); ctx.setLineDash([]);
+    // end dot + label
+    const lx=X(l.data.length-1), ly=Y(l.data[l.data.length-1]);
+    ctx.beginPath(); ctx.arc(lx,ly,3.2,0,7); ctx.fillStyle=col; ctx.fill();
+    ctx.lineWidth=1.4; ctx.strokeStyle='#fff'; ctx.stroke();
+    const label=fmtVal(cfg.type, l.data[l.data.length-1]);
+    ctx.font='bold 11px -apple-system,"PingFang SC",sans-serif';
+    const tw=ctx.measureText(label).width+12;
+    const bx=Math.min(lx-tw+4, W-padR-tw), by=l.dashed? ly+8 : ly-24;
+    ctx.fillStyle='rgba(255,255,255,.95)';
+    ctx.strokeStyle='#e2e8f0'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.roundRect(bx,by,tw,17,4); ctx.fill(); ctx.stroke();
+    ctx.fillStyle=col; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(label, bx+tw/2, by+8.5);
+    ctx.font='11px -apple-system,"PingFang SC",sans-serif';
+  });
+  // hover crosshair
+  const tip = box.querySelector('.chart-tip');
+  if(hover!=null && hover>=0 && hover<dates.length){
+    const x=X(hover);
+    ctx.strokeStyle='#b8c4d4'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,padT+ih); ctx.stroke();
+    ctx.setLineDash([]);
+    let html='<div class="tip-date">'+dates[hover]+'</div>';
+    lines.forEach(l=>{
+      ctx.beginPath(); ctx.arc(x,Y(l.data[hover]),3.4,0,7);
+      ctx.fillStyle=l._col; ctx.fill(); ctx.lineWidth=1.4;
+      ctx.strokeStyle='#fff'; ctx.stroke();
+      html+='<div><span class="tip-dot" style="background:'+l._col+'"></span>'
+        +l.name+' <b>'+fmtVal(cfg.type,l.data[hover])+'</b></div>';
+    });
+    tip.innerHTML=html; tip.style.display='block';
+    const tw=tip.offsetWidth;
+    tip.style.left=Math.min(Math.max(x-tw/2,2), W-tw-2)+'px';
+    tip.style.top='6px';
+  } else { tip.style.display='none'; }
+  box._geom={X,dates};
+}
+function drawAll(){ document.querySelectorAll('.chart-box').forEach(drawChart); drawSparks(); }
+function drawSparks(){
+  document.querySelectorAll('canvas.spark').forEach(cv=>{
+    const data=CHARTS.sparks[cv.dataset.ticker]; if(!data) return;
+    const dpr=window.devicePixelRatio||1, W=74, H=26;
+    cv.width=W*dpr; cv.height=H*dpr; cv.style.width=W+'px'; cv.style.height=H+'px';
+    const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
+    const lo=Math.min(...data), hi=Math.max(...data), span=(hi-lo)||1;
+    const col=data[data.length-1]>=data[0]?'#c62828':'#178a4c';
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=1.3; ctx.lineJoin='round';
+    data.forEach((v,i)=>{ const x=2+(W-4)*i/(data.length-1),
+      y=3+(H-6)*(1-(v-lo)/span); i?ctx.lineTo(x,y):ctx.moveTo(x,y); });
+    ctx.stroke();
+  });
+}
+document.querySelectorAll('.chart-box').forEach(box=>{
+  const move=e=>{
+    const r=box.getBoundingClientRect();
+    const cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+    const g=box._geom; if(!g) return;
+    let best=0,bd=1e9;
+    g.dates.forEach((d,i)=>{ const dd=Math.abs(g.X(i)-cx); if(dd<bd){bd=dd;best=i;} });
+    box._hover=best; drawChart(box);
+  };
+  box.addEventListener('mousemove',move);
+  box.addEventListener('touchmove',move,{passive:true});
+  box.addEventListener('mouseleave',()=>{ box._hover=null; drawChart(box); });
+  box.addEventListener('touchend',()=>{ box._hover=null; drawChart(box); });
+});
+document.querySelectorAll('.range-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.range-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    RANGE=parseInt(btn.dataset.range,10);
+    drawAll();
+  });
+});
+let _rz; window.addEventListener('resize',()=>{ clearTimeout(_rz); _rz=setTimeout(drawAll,120); });
+drawAll();
 </script>
 </body>
 </html>'''
 
 html = html.replace('__DATA__', data_json)
-for k in ('voo', 'qqqm'):
-    for suffix in ('v', 'r'):
-        html = html.replace(f'__IMG_{k.upper()}_{suffix.upper()}__', charts[f'{k}_{suffix}'])
 html = html.replace('__LEGEND_V__', legend([('#9db2c8', '累计投入 $'), ('#1f6fb2', '市值 $')]))
-html = html.replace('__IMG_COMBO__', charts['combo'])
 
 # ---------- static pre-render: summary/quote/tables as HTML (readable with JS disabled,
 # e.g. iOS Files preview / in-app viewers). JS remains only for CSV export. ----------
@@ -603,8 +683,11 @@ def _tiles_html():
     tv = vr['v'] + qr['v']; tc = vr['c'] + qr['c']; tpf = vr['pf'] + qr['pf']
     tr = tpf / tc if tc else 0
     cls = 'up' if tpf >= 0 else 'down'
+    wk = tv - (voo['rows'][-2]['v'] + qqqm['rows'][-2]['v'])
+    wk_cls = 'up' if wk >= 0 else 'down'
     tiles = [
-        ('组合市值', f'${tv:,.2f}', 'VOO + QQQM', ''),
+        ('组合市值', f'${tv:,.2f}',
+         f'本周 <span class="{wk_cls}">{_sgn_dollar(wk)}</span>', ''),
         ('累计投入', f'${tc:,.2f}', f'快照截至 {SNAPSHOT_DATE}', ''),
         ('累计收益', _sgn_dollar(tpf), '含分红 $0.94', cls),
         ('累计收益率', _pct(tr), '红涨绿跌', cls),
@@ -618,7 +701,7 @@ def _tiles_html():
 
 def _positions_html():
     h = ['<div class="wrap"><table id="postab"><thead><tr><th>标的</th><th>股数</th>'
-         '<th>均价</th><th>现价</th><th>市值</th><th>盈亏</th></tr></thead><tbody>']
+         '<th>均价</th><th>现价</th><th>市值</th><th>盈亏</th><th>走势</th></tr></thead><tbody>']
     for t, label in ((voo, '标普500'), (qqqm, '纳斯达克100')):
         r = t['rows'][-1]
         avg = r['c'] / r['q']
@@ -629,7 +712,8 @@ def _positions_html():
             f'<td>{r["q"]:.4f}</td><td>{_m(avg)}</td><td>{_m(r["p"])}</td>'
             f'<td>{_m(r["v"])}</td>'
             f'<td><div class="pos-pf {pc}">{_sgn_dollar(r["pf"])}</div>'
-            f'<div class="pos-pct {pc}">{_pct(r["r"])}</div></td></tr>')
+            f'<div class="pos-pct {pc}">{_pct(r["r"])}</div></td>'
+            f'<td><canvas class="spark" width="74" height="26" data-ticker="{t["ticker"]}"></canvas></td></tr>')
     tv = vr['v'] + qr['v']; tpf = vr['pf'] + qr['pf']
     tc = vr['c'] + qr['c']; tr = tpf / tc if tc else 0
     pc = 'up' if tpf >= 0 else 'down'
@@ -637,7 +721,7 @@ def _positions_html():
         f'<tr><td><div class="pos-name">全部</div></td><td>—</td><td>—</td><td>—</td>'
         f'<td><b>{_m(tv)}</b></td>'
         f'<td><div class="pos-pf {pc}">{_sgn_dollar(tpf)}</div>'
-        f'<div class="pos-pct {pc}">{_pct(tr)}</div></td></tr>')
+        f'<div class="pos-pct {pc}">{_pct(tr)}</div></td><td>—</td></tr>')
     return ''.join(h) + '</tbody></table></div>'
 
 def _alloc_html():
@@ -670,6 +754,47 @@ def _alloc_html():
            f'font-weight="800" fill="#1a2433">${tv:,.0f}</text></svg>')
     return ('<div class="alloc">' + svg + '<div class="alloc-legend">'
             + ''.join(rows) + '</div></div>')
+
+def _plan_html():
+    rows = [
+        ('每周投入', 'VOO $100 + QQQM $100'),
+        ('已投期数', f"VOO {sum(1 for l in lots if l['ticker']=='VOO')} 期 · "
+                      f"QQQM {sum(1 for l in lots if l['ticker']=='QQQM')} 期"),
+        ('累计投入', f'${vr["c"] + qr["c"]:,.2f}'),
+        ('页面更新', '每周六自动 · 可手动立即更新'),
+        ('目标', '定投到 65 岁以后，不择时'),
+    ]
+    return ''.join(
+        f'<div class="plan-row"><span class="plan-k">{k}</span>'
+        f'<span class="plan-v">{v}</span></div>' for k, v in rows)
+
+def _series_json():
+    def lines(t):
+        return {
+            'v': {'type': 'money', 'dates': [r['d'] for r in t['rows']],
+                  'lines': [
+                      {'name': '累计投入', 'data': [r['c'] for r in t['rows']],
+                       'color': '#9db2c8', 'dashed': True},
+                      {'name': '市值', 'data': [r['v'] for r in t['rows']],
+                       'color': '#1f6fb2', 'fill': True}]},
+            'r': {'type': 'pct', 'dates': [r['d'] for r in t['rows']], 'zero': True,
+                  'lines': [{'name': '收益率', 'data': [r['r'] for r in t['rows']],
+                             'colorBySign': True, 'fill': True}]},
+        }
+    vv, qq = lines(voo), lines(qqqm)
+    combo_r = [round((rv['pf'] + rq['pf']) / (rv['c'] + rq['c']), 4)
+               for rv, rq in zip(voo['rows'], qqqm['rows'])]
+    data = {
+        'combo': {'type': 'pct', 'zero': True,
+                  'dates': [r['d'] for r in voo['rows']][:len(combo_r)],
+                  'lines': [{'name': '组合收益率', 'data': combo_r,
+                             'colorBySign': True, 'fill': True}]},
+        'voo_v': vv['v'], 'voo_r': vv['r'],
+        'qqqm_v': qq['v'], 'qqqm_r': qq['r'],
+        'sparks': {'VOO': [r['p'] for r in voo['rows']],
+                   'QQQM': [r['p'] for r in qqqm['rows']]},
+    }
+    return json.dumps(data, ensure_ascii=False)
 
 def _table_index():
     h = [f'<thead><tr><th></th><th>{PREV_FRI.month}\u6708{PREV_FRI.day}\u65e5\u6536\u76d8</th>'
@@ -736,6 +861,8 @@ def _table_detail(t):
 
 html = html.replace('__PXDATE__', PX_DATE).replace('__SNAP__', SNAPSHOT_DATE)
 html = html.replace('__TILES__', _tiles_html())
+html = html.replace('__SERIES__', _series_json())
+html = html.replace('__PLAN__', _plan_html())
 html = html.replace('__POSITIONS__', _positions_html())
 html = html.replace('__ALLOC__', _alloc_html())
 html = html.replace('__QUOTE__', _quote_html())
@@ -750,10 +877,11 @@ html = html.replace('__TABLE_QQ__', _table_detail(qqqm))
 
 out = os.path.join(BASE, "index.html")
 open(out, "w", encoding="utf-8").write(html)
-print("wrote", out, len(html), "bytes; imgs:", html.count("data:image/png"))
+print("wrote", out, len(html), "bytes")
 assert "__IMG" not in html and "__DATA__" not in html and "__LEGEND" not in html \
     and "__PXDATE__" not in html and "__SNAP__" not in html and "__TILES__" not in html \
     and "__POSITIONS__" not in html and "__ALLOC__" not in html \
+    and "__SERIES__" not in html and "__PLAN__" not in html \
     and "__QUOTE__" not in html \
     and "__TABLE" not in html and "__IDX_RANGE__" not in html
 for t in (voo, qqqm):
