@@ -174,63 +174,67 @@ data_json = json.dumps(data, ensure_ascii=False)
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import numpy as np
 import io, base64
 from PIL import Image
 plt.rcParams['font.family'] = 'DejaVu Sans'
-DPI, FS = 140, (5.5, 2.5)
+DPI, FS = 170, (6.4, 2.55)
 
 def _png(fig):
-    fig.tight_layout(pad=0.7)
+    fig.tight_layout(pad=0.55)
     buf = io.BytesIO()
-    fig.savefig(buf, format='png', bbox_inches='tight')
+    fig.savefig(buf, format='png', bbox_inches='tight', facecolor='white')
     plt.close(fig)
     buf.seek(0)
-    # palette-quantize: flat-color charts shrink ~80% with no visible loss
     im = Image.open(buf).convert('P', palette=Image.ADAPTIVE, colors=256)
     out = io.BytesIO()
     im.save(out, format='PNG', optimize=True)
     return 'data:image/png;base64,' + base64.b64encode(out.getvalue()).decode()
 
-def _axes(n):
-    fig, ax = plt.subplots(figsize=FS, dpi=DPI)
-    ax.grid(True, axis='y', color='#eef1f5', linewidth=0.7)
-    for sp in ax.spines.values():
-        sp.set_visible(False)
-    ax.tick_params(labelsize=9, colors='#777')
-    return fig, ax
-
-def png_history(dates, series, colors, yfmt, labelfmt=None, label_pos=None, zero_line=False):
-    """Full-history weekly line chart. Big markers on every point, bold fonts."""
+def png_history(dates, series, colors, yfmt, labelfmt=None, label_pos=None,
+                zero_line=False, dashed=None, fill=None):
+    """Thin, quiet weekly line chart; only the last point is marked."""
     labelfmt = labelfmt or yfmt
     label_pos = label_pos or ['above'] * len(series)
-    fig, ax = _axes(len(dates))
+    dashed = dashed or [False] * len(series)
+    fill = fill or [False] * len(series)
+    fig, ax = plt.subplots(figsize=FS, dpi=DPI)
+    fig.patch.set_facecolor('white')
+    ax.set_facecolor('white')
+    ax.grid(True, axis='y', color='#edf1f6', linewidth=0.6)
+    ax.set_axisbelow(True)
+    for sp in ax.spines.values():
+        sp.set_visible(False)
+    ax.tick_params(length=0, pad=5)
     xs = list(range(len(dates)))
     step = max(1, (len(dates) - 1) // 5)
     ax.set_xticks(xs[::step])
-    ax.set_xticklabels([d[5:] for d in dates[::step]], fontsize=10, color='#333',
-                       fontweight='bold')
-    for ys, col, pos in zip(series, colors, label_pos):
-        ax.plot(xs, ys, color=col, linewidth=2.8, marker='o', markersize=6,
-                markerfacecolor=col, markeredgecolor='white', markeredgewidth=1.5,
-                solid_capstyle='round', solid_joinstyle='round', zorder=3)
-        va, dy = ('bottom', 10) if pos == 'above' else ('top', -12)
-        ax.annotate(labelfmt(ys[-1]), (xs[-1], ys[-1]), fontsize=11, color=col,
-                    fontweight='bold', ha='right', va=va, xytext=(-5, dy),
-                    textcoords='offset points',
-                    bbox=dict(boxstyle='round,pad=0.35', fc='white', ec='#cfd6de',
-                              alpha=0.95))
+    ax.set_xticklabels([d[5:] for d in dates[::step]], fontsize=8.5,
+                       color='#98a2b3')
+    ax.margins(x=0.012, y=0.20)
     if zero_line:
-        ax.axhline(0, color='#999', linewidth=1, linestyle='--')
+        ax.axhline(0, color='#c7d0dc', linewidth=0.8, linestyle=(0, (4, 3)),
+                   zorder=1)
+    for ys, col, pos, dash, do_fill in zip(series, colors, label_pos,
+                                           dashed, fill):
+        if do_fill:
+            base = 0 if zero_line else min(ys) - (max(ys) - min(ys)) * 0.08
+            ax.fill_between(xs, ys, base, color=col, alpha=0.07, zorder=1,
+                            linewidth=0)
+        ax.plot(xs, ys, color=col, linewidth=1.35,
+                linestyle=(0, (4, 2.5)) if dash else '-',
+                solid_capstyle='round', solid_joinstyle='round', zorder=3)
+        ax.scatter([xs[-1]], [ys[-1]], s=30, color=col,
+                   edgecolors='white', linewidths=1.1, zorder=4)
+        va, dy = ('bottom', 8) if pos == 'above' else ('top', -9)
+        ax.annotate(labelfmt(ys[-1]), (xs[-1], ys[-1]), fontsize=9.5,
+                    color=col, fontweight='bold', ha='right', va=va,
+                    xytext=(-4, dy), textcoords='offset points',
+                    bbox=dict(boxstyle='round,pad=0.32', fc='white',
+                              ec='#e2e8f0', alpha=0.96))
     ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: yfmt(v)))
     for label in ax.get_yticklabels():
-        label.set_fontsize(10)
-        label.set_fontweight('bold')
-        label.set_color('#333')
-    return _png(fig)
-    if zero_line:
-        ax.axhline(0, color='#999', linewidth=1, linestyle='--')
-    ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: yfmt(v)))
+        label.set_fontsize(8.5)
+        label.set_color('#98a2b3')
     return _png(fig)
 
 def money_fmt(v):
@@ -241,25 +245,29 @@ def money_fmt(v):
 def pct_fmt(v):
     return f'{v*100:+.1f}%'
 
+def _sign_color(v):
+    return '#c62828' if v >= 0 else '#178a4c'
+
 vr, qr = voo['rows'][-1], qqqm['rows'][-1]
 charts = {}
 for key, t in (('voo', voo), ('qqqm', qqqm)):
     dates = [r['d'] for r in t['rows']]
     charts[key + '_v'] = png_history(
         dates, [[r['c'] for r in t['rows']], [r['v'] for r in t['rows']]],
-        ['#4472C4', '#ED7D31'], money_fmt,
-        labelfmt=lambda v: f'${v:,.0f}', label_pos=['below', 'above'])
+        ['#9db2c8', '#1f6fb2'], money_fmt,
+        labelfmt=lambda v: f'${v:,.0f}', label_pos=['below', 'above'],
+        dashed=[True, False], fill=[False, True])
     charts[key + '_r'] = png_history(
         dates, [[r['r'] for r in t['rows']]],
-        ['#70AD47'], pct_fmt, labelfmt=lambda v: f'{v*100:+.2f}%',
-        zero_line=True)
+        [_sign_color(t['rows'][-1]['r'])], pct_fmt,
+        labelfmt=lambda v: f'{v*100:+.2f}%', zero_line=True, fill=[True])
 # combined portfolio return: (voo_pf + qqqm_pf) / (voo_c + qqqm_c)
 combo_dates = [r['d'] for r in voo['rows']]
 combo_r = [round((rv['pf'] + rq['pf']) / (rv['c'] + rq['c']), 4)
            for rv, rq in zip(voo['rows'], qqqm['rows'])]
 charts['combo'] = png_history(
-    combo_dates, [combo_r], ['#1F4E78'], pct_fmt,
-    labelfmt=lambda v: f'{v*100:+.2f}%', zero_line=True)
+    combo_dates, [combo_r], [_sign_color(combo_r[-1])], pct_fmt,
+    labelfmt=lambda v: f'{v*100:+.2f}%', zero_line=True, fill=[True])
 
 def legend(items):
     h = '<div class="legend">'
@@ -276,88 +284,117 @@ html = '''<!DOCTYPE html>
 <title>简单致富之百万定投</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--ink:#1b2434;--mut:#6b7686;--line:#e8edf3;--blue:#1F4E78;--red:#c62828;--grn:#178a4c}
-body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-  background:linear-gradient(180deg,#edf1f6,#f8fafc);color:var(--ink);padding:14px;max-width:880px;margin:0 auto;
-  -webkit-font-smoothing:antialiased}
-header.top{background:linear-gradient(135deg,#1F4E78,#2b6aa0);color:#fff;border-radius:16px;
-  padding:20px 18px;margin-bottom:12px;box-shadow:0 6px 18px rgba(31,78,120,.28)}
-header.top h1{font-size:22px;letter-spacing:1px;font-weight:800}
-header.top .sub{color:#cfe0f2;font-size:12.5px;margin-top:8px;letter-spacing:.3px}
-.upd-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
-.upd-btn{display:inline-block;background:#FFD76A;color:#173f63;border-radius:999px;padding:8px 18px;font-size:13.5px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.upd-hint{color:#cfe0f2;font-size:12px}
-nav.quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
-nav.quick a{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 15px;font-size:13px;
-  color:var(--blue);text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.05);font-weight:600}
-section{background:#fff;border-radius:16px;padding:18px 15px;margin-bottom:14px;
-  box-shadow:0 3px 10px rgba(20,40,70,.08)}
-.sec-head{display:flex;justify-content:space-between;align-items:baseline;
-  border-bottom:2px solid #f0f3f7;padding-bottom:10px;margin-bottom:12px}
-.sec-head h3{font-size:18px;letter-spacing:.5px}
-.sec-head .dim{color:var(--mut);font-size:12.5px}
-section h4{font-size:14px;color:#33415c;font-weight:700;margin:16px 0 8px;
-  padding-left:9px;border-left:3px solid var(--blue);letter-spacing:.3px}
-.hsub{font-weight:400;color:var(--mut);font-size:12px}
-.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.03)}
+:root{--ink:#17202e;--mut:#7c8798;--faint:#98a2b3;--line:#e7ecf2;--blue:#1f6fb2;
+  --navy:#173f63;--red:#c62828;--grn:#178a4c;--gold:#ffd76a}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC",
+  "Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(180deg,#eaf0f7 0,#f6f8fb 340px,#f6f8fb 100%);
+  color:var(--ink);padding:18px 14px 8px;max-width:920px;margin:0 auto;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.num,td,.hero-big,.mini-price{font-variant-numeric:tabular-nums;
+  font-feature-settings:"tnum" 1}
+header.top{background:linear-gradient(135deg,#14365a 0,#1f5c8f 62%,#2b74ad 100%);
+  color:#fff;border-radius:20px;padding:24px 22px 20px;margin-bottom:14px;
+  box-shadow:0 12px 28px rgba(23,63,99,.22)}
+header.top h1{font-size:23px;letter-spacing:1.5px;font-weight:800}
+header.top .sub{color:#c9ddef;font-size:12.5px;margin-top:9px;letter-spacing:.4px}
+.upd-row{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-top:15px}
+.upd-btn{display:inline-block;background:var(--gold);color:#173f63;border-radius:999px;
+  padding:8px 19px;font-size:13.5px;font-weight:800;text-decoration:none;
+  box-shadow:0 3px 10px rgba(0,0,0,.22);transition:transform .15s ease,box-shadow .15s ease}
+.upd-btn:hover{transform:translateY(-1px);box-shadow:0 5px 14px rgba(0,0,0,.26)}
+.upd-hint{color:#c9ddef;font-size:12px}
+.hero{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:12px;margin-bottom:14px}
+.hero-card{background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:17px 18px 15px;box-shadow:0 4px 16px rgba(23,50,80,.05)}
+.hero-label{font-size:12px;color:var(--mut);letter-spacing:1.2px;font-weight:600}
+.hero-big{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-top:6px}
+.hero-sub{font-size:12.5px;color:var(--mut);margin-top:7px;line-height:1.65}
+.mini-name{font-size:15px;font-weight:800;letter-spacing:.6px}
+.mini-name .dim{font-size:12px;color:var(--faint);font-weight:500;margin-left:5px}
+.mini-price{font-size:25px;font-weight:800;letter-spacing:-.4px;margin-top:7px}
+.mini-sub{font-size:12.5px;color:var(--mut);margin-top:7px;line-height:1.65}
+.pill{display:inline-block;padding:2.5px 10px;border-radius:999px;font-size:12px;
+  font-weight:700;white-space:nowrap;vertical-align:1px}
+.pill.up{color:var(--red);background:#fdecea}
+.pill.dn{color:var(--grn);background:#e4f5ea}
+.up{color:var(--red);font-weight:700}.down{color:var(--grn);font-weight:700}
+nav.quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+nav.quick a{background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:7.5px 15px;font-size:13px;color:#33506e;text-decoration:none;
+  box-shadow:0 1px 3px rgba(23,50,80,.04);font-weight:600}
+nav.quick a:hover{border-color:#c9d8e8;color:var(--navy)}
+section{background:#fff;border:1px solid var(--line);border-radius:18px;
+  padding:20px 18px;margin-bottom:14px;box-shadow:0 4px 16px rgba(23,50,80,.045)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  border-bottom:1px solid #eef2f7;padding-bottom:11px;margin-bottom:13px}
+.sec-head h3{font-size:17px;letter-spacing:.6px;font-weight:800}
+.sec-head .dim{color:var(--faint);font-size:12.5px;font-weight:500}
+.toplink{color:var(--faint);font-size:12.5px;text-decoration:none;white-space:nowrap}
+section h4{font-size:13.5px;color:#3d4c61;font-weight:700;margin:18px 0 4px;
+  letter-spacing:.4px}
+.hsub{font-weight:400;color:var(--faint);font-size:12px}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px}
 table{width:100%;border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:620px}
-thead th{background:linear-gradient(180deg,#27597f,#1F4E78);color:#fff;font-weight:700;
-  padding:11px 10px;font-size:12.5px;white-space:nowrap;letter-spacing:.4px;border-bottom:2px solid #163c5c}
-thead th:first-child{border-top-left-radius:11px}
-thead th:last-child{border-top-right-radius:11px}
-tbody td{padding:11px 10px;border-bottom:1px solid #eef1f5;text-align:right;white-space:nowrap;
-  font-variant-numeric:tabular-nums;color:#2a3547;font-size:14px}
+thead th{background:#f4f7fb;color:#5b6b80;font-weight:700;padding:11px 12px;
+  font-size:12.5px;white-space:nowrap;letter-spacing:.5px;
+  border-bottom:1px solid var(--line)}
+tbody td{padding:11px 12px;border-bottom:1px solid #f0f3f8;text-align:right;
+  white-space:nowrap;color:#2a3547;font-size:14px}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f8fafd}
 #indextab th,#indextab td,#sumtab th,#sumtab td,#buytab th,#buytab td{text-align:center}
 table.detail thead th{text-align:right}
 table.detail thead th:first-child{text-align:center}
 tbody td.lbl,tbody th:first-child{text-align:center}
-tbody td.lbl{font-weight:700;color:#33415c}
-tbody tr:nth-child(even){background:#f7fafd}
-tbody tr.total td{background:#e9f6ec;font-weight:800;border-bottom:none;font-size:15px}
-tbody tr.total td:first-child{border-bottom-left-radius:11px;color:var(--red)}
-tbody tr.total td:last-child{border-bottom-right-radius:11px}
-.up{color:var(--red);font-weight:700}.down{color:var(--grn);font-weight:700}
-img.chart{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px;
-  background:#fff;margin-top:12px}
-.legend{display:flex;gap:16px;justify-content:center;font-size:12.5px;color:#5a6577;margin:8px 0 2px}
-.legend .swb{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:baseline}
-details{margin-top:4px}
-summary{cursor:pointer;color:var(--blue);font-size:14.5px;font-weight:700;padding:10px 2px;list-style:none}
+tbody td.lbl{font-weight:800;color:#24344a;letter-spacing:.4px}
+tbody tr.total td{background:#eef5fb;font-weight:800;font-size:15px}
+tbody tr.total td.lbl{color:var(--navy)}
+img.chart{width:100%;height:auto;display:block;margin-top:6px}
+.legend{display:flex;gap:18px;justify-content:center;font-size:12.5px;
+  color:#7c8798;margin:4px 0 2px}
+.legend .swb{display:inline-block;width:16px;height:3px;border-radius:2px;
+  margin-right:7px;vertical-align:middle}
+details{margin-top:2px}
+summary{cursor:pointer;color:#33506e;font-size:14.5px;font-weight:700;
+  padding:10px 2px;list-style:none}
 summary::-webkit-details-marker{display:none}
-summary:before{content:"▸ ";font-size:12px;color:#9aa5b5}
+summary:before{content:"▸ ";font-size:12px;color:#aeb9c8}
 details[open] summary:before{content:"▾ "}
-table.detail{min-width:780px;font-size:12.5px}
-table.detail tbody td{padding:9px 8px;font-size:12.5px}
-table.detail tbody tr:last-child td{font-weight:800;background:#fff7e0;border-bottom:none}
-table.detail tbody tr:last-child td:first-child{border-bottom-left-radius:11px}
-table.detail tbody tr:last-child td:last-child{border-bottom-right-radius:11px}
-.pill{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
-.pill.up{color:var(--red);background:#fdecea}
-.pill.dn{color:var(--grn);background:#e4f5ea}
-.btn{display:inline-block;background:linear-gradient(180deg,#2b6aa0,#1F4E78);color:#fff;border:none;
-  border-radius:10px;padding:11px 20px;font-size:14px;margin:4px 8px 4px 0;cursor:pointer;font-weight:600;
-  box-shadow:0 2px 6px rgba(31,78,120,.25)}
+table.detail{min-width:800px;font-size:12.5px}
+table.detail tbody td{padding:9px 11px;font-size:12.5px;color:#3d4c61}
+table.detail tbody tr:last-child td{font-weight:800;background:#fff8e6}
+.btn{display:inline-block;background:linear-gradient(180deg,#2b74ad,#1f5c8f);color:#fff;
+  border:none;border-radius:11px;padding:11px 20px;font-size:14px;margin:4px 8px 4px 0;
+  cursor:pointer;font-weight:600;box-shadow:0 3px 9px rgba(31,92,143,.22)}
+.btn:hover{filter:brightness(1.06)}
 .btn-sm{padding:9px 16px;font-size:13px}
-.note{font-size:12px;color:var(--mut);line-height:1.9;margin-top:14px}
+.note{font-size:12.5px;color:var(--mut);line-height:1.95;margin-top:15px}
 .note b{color:var(--ink)}
-section.news{border-left:4px solid #f0ad4e}
-.newslist{list-style:none}
-.newslist li{font-size:13.5px;line-height:1.75;padding:10px 2px 10px 24px;position:relative;
-  border-bottom:1px dashed var(--line);color:#2a3547}
-.newslist li:last-child{border-bottom:none}
-.newslist li:before{content:"▸";position:absolute;left:7px;color:#e8962e;font-weight:800}
-.newslist li b{color:#1b2434}
-.newssrc{font-size:11.5px;color:#9aa5b5;margin-top:10px;line-height:1.6}
-section.quote{background:linear-gradient(135deg,#fffdf6,#fff9ea);border:1px solid #f0e2b6;
-  border-left:4px solid #e8b93c}
-.quote .qmark{font-size:30px;color:#e8b93c;line-height:1;margin-bottom:6px}
-.quote .qtext{font-size:15.5px;line-height:1.9;color:#1b2434;font-weight:600}
-.quote .qtext .en{display:block;font-weight:400;font-size:13px;color:#6b7686;margin-top:6px;line-height:1.7}
-.quote .qauthor{text-align:right;font-size:12.5px;color:#9a8a5a;margin-top:10px;letter-spacing:.5px}
-.brand{display:flex;align-items:center;gap:14px}
-.logo{flex:0 0 auto;filter:drop-shadow(0 2px 5px rgba(0,0,0,.3))}
-footer{text-align:center;color:#9aa5b5;font-size:12px;margin:22px 0 10px;letter-spacing:.5px}
-@media(max-width:560px){header.top h1{font-size:19px}tbody td{font-size:13px}}
+section.quote{background:linear-gradient(135deg,#fffdf6,#fff9ea);
+  border:1px solid #f0e2b6;padding:18px 20px}
+.quote .qmark{font-size:26px;color:#e3b93c;line-height:1;margin-bottom:5px}
+.quote .qtext{font-size:15.5px;line-height:1.9;color:#24344a;font-weight:600}
+.quote .qtext .en{display:block;font-weight:400;font-size:13px;color:#7c8798;
+  margin-top:6px;line-height:1.7}
+.quote .qauthor{text-align:right;font-size:12.5px;color:#9a8a5a;margin-top:10px;
+  letter-spacing:.5px}
+.brand{display:flex;align-items:center;gap:15px}
+.logo{flex:0 0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.28))}
+footer{text-align:center;color:#aeb9c8;font-size:12px;margin:24px 0 12px;letter-spacing:1px}
+@media(max-width:640px){
+  .hero{grid-template-columns:1fr 1fr}
+  .hero-card.main{grid-column:1/-1}
+  .hero-big{font-size:32px}.mini-price{font-size:22px}
+  header.top h1{font-size:20px}tbody td{font-size:13px}
+  section{padding:17px 14px}
+  #indextab,#sumtab,#buytab{min-width:0}
+  #indextab td,#sumtab td,#buytab td{padding:9px 4px;font-size:12px}
+  #indextab th,#sumtab th,#buytab th{padding:9px 5px;font-size:11.5px}
+  #buytab th:last-child,#buytab td:last-child{display:none}
+  .sec-head h3{white-space:nowrap}
+}
 </style>
 </head>
 <body id="top">
@@ -381,6 +418,7 @@ footer{text-align:center;color:#9aa5b5;font-size:12px;margin:22px 0 10px;letter-
     </div>
   </div>
 </header>
+__HERO__
 <section class="quote">
   <div class="qmark">❝</div>
 __QUOTE__
@@ -397,7 +435,7 @@ __QUOTE__
 </section>
 
 <section id="buy">
-  <div class="sec-head"><h3>本周投入</h3><span class="dim">最近确认买入 · 持仓快照截至 __SNAP__，之后买入暂未计入</span></div>
+  <div class="sec-head"><h3>本周投入</h3><span class="dim">最近确认买入 · 快照截至 __SNAP__</span></div>
   <div class="wrap"><table id="buytab">__TABLE_BUY__</table></div>
 </section>
 
@@ -475,7 +513,7 @@ html = html.replace('__DATA__', data_json)
 for k in ('voo', 'qqqm'):
     for suffix in ('v', 'r'):
         html = html.replace(f'__IMG_{k.upper()}_{suffix.upper()}__', charts[f'{k}_{suffix}'])
-html = html.replace('__LEGEND_V__', legend([('#4472C4', '累计投入 $'), ('#ED7D31', '市值 $')]))
+html = html.replace('__LEGEND_V__', legend([('#9db2c8', '累计投入 $'), ('#1f6fb2', '市值 $')]))
 html = html.replace('__IMG_COMBO__', charts['combo'])
 
 # ---------- static pre-render: summary/quote/tables as HTML (readable with JS disabled,
@@ -538,13 +576,37 @@ def _quote_html():
     return (f'  <div class="qtext">{zh}{en_html}</div>\n'
             f'  <div class="qauthor">\u2014\u2014 {by}</div>')
 
+def _m(x):
+    return f'{x:,.2f}'
+
+def _hero_html():
+    tv = vr['v'] + qr['v']; tc = vr['c'] + qr['c']; tpf = vr['pf'] + qr['pf']
+    tr = tpf / tc if tc else 0
+    cls = 'up' if tpf >= 0 else 'down'
+    pill = 'up' if tpf >= 0 else 'dn'
+    cards = [f'<div class="hero-card main"><div class="hero-label">组合市值 · VOO + QQQM</div>'
+             f'<div class="hero-big">${tv:,.2f}</div>'
+             f'<div class="hero-sub">累计投入 ${tc:,.2f} · 累计收益 '
+             f'<span class="{cls}">{_sgn_dollar(tpf)}</span> '
+             f'<span class="pill {pill}">{_pct(tr)}</span></div></div>']
+    for t, label in ((voo, '标普500'), (qqqm, '纳斯达克100')):
+        r = t['rows'][-1]
+        pc = 'up' if r['r'] >= 0 else 'dn'
+        cards.append(
+            f'<div class="hero-card"><div class="mini-name">{t["ticker"]}'
+            f'<span class="dim">{label}</span></div>'
+            f'<div class="mini-price">${r["p"]:,.2f}</div>'
+            f'<div class="mini-sub">市值 ${r["v"]:,.2f} · '
+            f'<span class="pill {pc}">{_pct(r["r"])}</span></div></div>')
+    return '<div class="hero">' + ''.join(cards) + '</div>'
+
 def _table_index():
     h = [f'<thead><tr><th></th><th>{PREV_FRI.month}\u6708{PREV_FRI.day}\u65e5\u6536\u76d8</th>'
          f'<th>{FRI.month}\u6708{FRI.day}\u65e5\u6536\u76d8</th><th>\u672c\u5468\u6da8\u8dcc\u5e45</th></tr></thead><tbody>']
     for r in index_rows:
         c = 'up' if r['chg'] >= 0 else 'down'
-        h.append(f'<tr><td class="lbl">{r["label"]}</td><td>{r["prev"]:.2f}</td>'
-                 f'<td>{r["curr"]:.2f}</td><td class="{c}">{_pct(r["chg"])}</td></tr>')
+        h.append(f'<tr><td class="lbl">{r["label"]}</td><td>{_m(r["prev"])}</td>'
+                 f'<td>{_m(r["curr"])}</td><td class="{c}">{_pct(r["chg"])}</td></tr>')
     return ''.join(h) + '</tbody>'
 
 def _table_buy():
@@ -558,26 +620,26 @@ def _table_buy():
         c = 'up' if chg >= 0 else 'down'
         m, dd = b['date'][5:].split('-')
         h.append(f'<tr><td class="lbl">{b["ticker"]}</td><td>{int(m)}\u6708{int(dd)}\u65e5</td>'
-                 f'<td>{b["cost"]:.2f}</td><td>{b["px"]:.2f}</td><td>{b["qty"]:g}</td>'
+                 f'<td>{_m(b["cost"])}</td><td>{_m(b["px"])}</td><td>{b["qty"]:.4f}</td>'
                  f'<td class="{c}">{_pct(chg)}</td><td>\u7b2c{b["n"]}\u671f</td></tr>')
     return ''.join(h) + '</tbody>'
 
 def _table_sum():
     tot_c = tot_pf = 0.0
-    h = ['<thead><tr><th></th><th>\u5b9a\u6295\u5747\u4ef7 $</th><th>\u5f53\u524d\u4ef7\u683c $</th>'
-         '<th>\u5b9a\u6295\u91d1\u989d $</th><th>\u7d2f\u8ba1\u6536\u76ca $</th><th>\u7d2f\u8ba1\u6536\u76ca\u7387</th></tr></thead><tbody>']
+    h = ['<thead><tr><th></th><th>\u5b9a\u6295\u5747\u4ef7</th><th>\u5f53\u524d\u4ef7\u683c</th>'
+         '<th>\u5b9a\u6295\u91d1\u989d</th><th>\u7d2f\u8ba1\u6536\u76ca</th><th>\u6536\u76ca\u7387</th></tr></thead><tbody>']
     for t in (voo, qqqm):
         r = t['rows'][-1]
         avg = r['c'] / r['q']
         tot_c += r['c']; tot_pf += r['pf']
         rc = 'up' if r['pf'] >= 0 else 'down'
-        h.append(f'<tr><td class="lbl">{t["ticker"]}</td><td>{avg:.2f}</td><td>{r["p"]:.2f}</td>'
-                 f'<td>{r["c"]:.2f}</td><td class="{rc}">{_sgn_dollar(r["pf"])}</td>'
+        h.append(f'<tr><td class="lbl">{t["ticker"]}</td><td>{_m(avg)}</td><td>{_m(r["p"])}</td>'
+                 f'<td>{_m(r["c"])}</td><td class="{rc}">{_sgn_dollar(r["pf"])}</td>'
                  f'<td class="{rc}">{_pct(r["r"])}</td></tr>')
     tr = tot_pf / tot_c; tc = 'up' if tot_pf >= 0 else 'down'
     dash = '\u2014'
     h.append(f'<tr class="total"><td class="lbl">\u5168\u90e8</td><td>{dash}</td><td>{dash}</td>'
-             f'<td>{tot_c:.2f}</td><td class="{tc}">{_sgn_dollar(tot_pf)}</td>'
+             f'<td>{_m(tot_c)}</td><td class="{tc}">{_sgn_dollar(tot_pf)}</td>'
              f'<td class="{tc}">{_pct(tr)}</td></tr>')
     return ''.join(h) + '</tbody>'
 
@@ -594,15 +656,16 @@ def _table_detail(t):
         if idx == 0:
             wk_cell = '<span style="color:#9aa5b5">\u2014</span>'
         else:
-            wk_cell = _pill(up, f'{arrow} {abs(r["wk"]):.2f}') + ' ' + _pill(up, _pct(r['wkr']))
+            wk_cell = _pill(up, f'{arrow} {abs(r["wk"]):,.2f}') + ' ' + _pill(up, _pct(r['wkr']))
         pc = 'up' if r['pf'] >= 0 else 'down'
         psign = '+' if r['pf'] >= 0 else '\u2212'
-        h.append(f'<tr><td>{r["d"]}</td><td>{r["w"]:.2f}</td><td>{r["c"]:.2f}</td><td>{r["q"]:g}</td>'
-                 f'<td>{r["p"]:.2f}</td><td>{r["v"]:.2f}</td><td>{wk_cell}</td>'
-                 f'<td class="{pc}">{psign}{abs(r["pf"]):.2f}</td><td class="{pc}">{_pct(r["r"])}</td></tr>')
+        h.append(f'<tr><td>{r["d"]}</td><td>{_m(r["w"])}</td><td>{_m(r["c"])}</td><td>{r["q"]:.4f}</td>'
+                 f'<td>{_m(r["p"])}</td><td>{_m(r["v"])}</td><td>{wk_cell}</td>'
+                 f'<td class="{pc}">{psign}{abs(r["pf"]):,.2f}</td><td class="{pc}">{_pct(r["r"])}</td></tr>')
     return ''.join(h) + '</tbody>'
 
 html = html.replace('__PXDATE__', PX_DATE).replace('__SNAP__', SNAPSHOT_DATE)
+html = html.replace('__HERO__', _hero_html())
 html = html.replace('__QUOTE__', _quote_html())
 html = html.replace('__IDX_RANGE__',
                     f'{PREV_FRI.month}\u6708{PREV_FRI.day}\u65e5\u6536\u76d8 \u2192 '
@@ -617,7 +680,8 @@ out = os.path.join(BASE, "index.html")
 open(out, "w", encoding="utf-8").write(html)
 print("wrote", out, len(html), "bytes; imgs:", html.count("data:image/png"))
 assert "__IMG" not in html and "__DATA__" not in html and "__LEGEND" not in html \
-    and "__PXDATE__" not in html and "__SNAP__" not in html and "__QUOTE__" not in html \
+    and "__PXDATE__" not in html and "__SNAP__" not in html and "__HERO__" not in html \
+    and "__QUOTE__" not in html \
     and "__TABLE" not in html and "__IDX_RANGE__" not in html
 for t in (voo, qqqm):
     r = t["rows"][-1]
