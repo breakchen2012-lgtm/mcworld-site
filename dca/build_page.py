@@ -25,6 +25,10 @@ PREV_FRI = SAT - datetime.timedelta(days=8)
 _snapshot = json.load(open(os.path.join(BASE, "lots.json")))
 lots = [{"ticker": l["ticker"], "date": datetime.date.fromisoformat(l["date"]),
          "qty": l["qty"], "cost": l["cost"]} for l in _snapshot["lots"]]
+sales = [{"ticker": s["ticker"], "date": datetime.date.fromisoformat(s["date"]),
+          "qty": s["qty"], "cost_basis": s["cost_basis"],
+          "proceeds_net": s["proceeds"] - s.get("commission", 0)}
+         for s in _snapshot.get("sales", [])]
 SNAPSHOT_DATE = _snapshot.get("snapshot_date", "")
 
 def _get_json(url):
@@ -113,6 +117,7 @@ DIV = {'VOO': (datetime.date(2026, 9, 30), 0.94)}
 def build(ticker):
     bq = bc = 0.0
     weekly = {sat: [0.0, 0.0] for sat in sats}
+    sold = {sat: [0.0, 0.0, 0.0] for sat in sats}  # qty, cost basis, net proceeds
     for lot in lots:
         if lot['ticker'] != ticker:
             continue
@@ -124,19 +129,30 @@ def build(ticker):
                 if sat - datetime.timedelta(days=6) <= ld <= sat:
                     weekly[sat][0] += lot['qty']; weekly[sat][1] += lot['cost']
                     break
+    for sale in sales:
+        if sale['ticker'] != ticker:
+            continue
+        sd = sale['date']
+        for sat in sats:
+            if sat - datetime.timedelta(days=6) <= sd <= sat:
+                sold[sat][0] += sale['qty']
+                sold[sat][1] += sale['cost_basis']
+                sold[sat][2] += sale['proceeds_net']
+                break
     rows = []
     cq, cc, cdiv, prev_v = bq, bc, 0.0, 0.0
     for sat in sats:
         fri = sat - datetime.timedelta(days=1)
         wq, wc = weekly[sat]
-        cq += wq; cc += wc
+        sq, sc, sp = sold[sat]
+        cq += wq - sq; cc += wc - sc
         dd, amt = DIV.get(ticker, (None, 0))
         if dd and sat >= dd + datetime.timedelta(days=3):
             cdiv = amt
         p = LATEST[ticker] if sat == sats[-1] else fri_close(ticker, fri)
         val = cq * p
         profit = val - cc + cdiv
-        wk_chg = val - prev_v - wc
+        wk_chg = val - prev_v - wc + sp
         wk_ret = wk_chg / prev_v if prev_v else 0
         prev_v = val
         rows.append({'d': sat.isoformat(), 'w': round(wc, 2), 'c': round(cc, 2),
