@@ -1,6 +1,6 @@
 {
- "snapshot_date": "2026-09-30",
- "note": "Tax lots snapshot; buys after snapshot_date are not included yet.",
+ "snapshot_date": "2026-12-26",
+ "note": "Tax lots from IBKR. Buys through 2026-12-23 are included. QQQM sale of 2 shares on 2026-12-10 is recorded in sales and applied from that date using FIFO cost basis, which matches IBKR realized P&L.",
  "lots": [
   {
    "ticker": "VOO",
@@ -217,6 +217,219 @@
    "date": "2026-09-30",
    "qty": 0.1417,
    "cost": 100.968301
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-10-07",
+   "qty": 0.1401,
+   "cost": 100.937654
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-10-07",
+   "qty": 0.3213,
+   "cost": 100.985915
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-10-14",
+   "qty": 0.1411,
+   "cost": 100.99017
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-10-14",
+   "qty": 0.3311,
+   "cost": 100.987201
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-10-21",
+   "qty": 0.3351,
+   "cost": 100.974444
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-10-21",
+   "qty": 0.1409,
+   "cost": 100.968931
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-10-28",
+   "qty": 0.3361,
+   "cost": 100.979904
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-10-28",
+   "qty": 0.1411,
+   "cost": 100.999567
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-11-04",
+   "qty": 0.1418,
+   "cost": 100.945716
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-11-04",
+   "qty": 0.35,
+   "cost": 100.996077
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-11-11",
+   "qty": 0.3514,
+   "cost": 100.981436
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-11-11",
+   "qty": 0.1432,
+   "cost": 100.954862
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-11-18",
+   "qty": 0.1487,
+   "cost": 100.967605
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-11-18",
+   "qty": 0.3688,
+   "cost": 100.987845
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-11-24",
+   "qty": 3,
+   "cost": 781.000009
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-11-25",
+   "qty": 0.1542,
+   "cost": 100.995455
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-11-25",
+   "qty": 0.3919,
+   "cost": 100.977586
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-12-02",
+   "qty": 0.364,
+   "cost": 100.988037
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-12-02",
+   "qty": 0.1471,
+   "cost": 100.990498
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-12-09",
+   "qty": 0.3734,
+   "cost": 100.99508
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-12-09",
+   "qty": 0.1504,
+   "cost": 100.94434
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-12-16",
+   "qty": 0.157,
+   "cost": 100.961508
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-12-16",
+   "qty": 0.3821,
+   "cost": 100.986049
+  },
+  {
+   "ticker": "QQQM",
+   "date": "2026-12-23",
+   "qty": 0.3605,
+   "cost": 100.982601
+  },
+  {
+   "ticker": "VOO",
+   "date": "2026-12-23",
+   "qty": 0.1487,
+   "cost": 100.9623
+  }
+ ],
+ "sales": [
+  {
+   "ticker": "QQQM",
+   "date": "2026-12-10",
+   "qty": 2,
+   "cost_basis": 606.009416,
+   "proceeds": 532.9,
+   "commission": 1.010984,
+   "realized_pnl": -74.120399,
+   "lot_method": "FIFO",
+   "fifo_lots": [
+    {
+     "date": "2026-05-18",
+     "lot_qty": 0.3444,
+     "lot_cost": 100.995594,
+     "sold_qty": 0.3444,
+     "sold_cost": 100.995594
+    },
+    {
+     "date": "2026-05-26",
+     "lot_qty": 0.3333,
+     "lot_cost": 100.980879,
+     "sold_qty": 0.3333,
+     "sold_cost": 100.980879
+    },
+    {
+     "date": "2026-06-01",
+     "lot_qty": 0.3277,
+     "lot_cost": 100.987979,
+     "sold_qty": 0.3277,
+     "sold_cost": 100.987979
+    },
+    {
+     "date": "2026-06-08",
+     "lot_qty": 0.3383,
+     "lot_cost": 100.988811,
+     "sold_qty": 0.3383,
+     "sold_cost": 100.988811
+    },
+    {
+     "date": "2026-06-15",
+     "lot_qty": 0.3271,
+     "lot_cost": 100.986616,
+     "sold_qty": 0.3271,
+     "sold_cost": 100.986616
+    },
+    {
+     "date": "2026-06-22",
+     "lot_qty": 0.3289,
+     "lot_cost": 100.97989,
+     "sold_qty": 0.3289,
+     "sold_cost": 100.97989
+    },
+    {
+     "date": "2026-06-29",
+     "lot_qty": 0.3379,
+     "lot_cost": 100.972249,
+     "sold_qty": 0.0003,
+     "sold_cost": 0.089647
+    }
+   ]
   }
  ]
 }
