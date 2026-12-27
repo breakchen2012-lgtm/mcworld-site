@@ -1,0 +1,74 @@
+# Rebuilds dca/index.html from dca/lots.json and public daily closes, then
+# pushes the page so GitHub Pages republishes /dca/.
+#
+# Cron is UTC. Saturday 02:00 UTC is Saturday 10:00 Asia/Shanghai, after the
+# Friday US cash close (Saturday 04:00/05:00 Beijing, depending on DST).
+# Manual runs use the same rebuild path: open this workflow and click
+# Run workflow.
+#
+# The workflow token needs contents: write so it can commit to main.
+# If the repository Actions setting is read-only and cannot be raised by
+# this file, set Workflow permissions to Read and write. If main later
+# blocks direct pushes, allow github-actions[bot] to bypass.
+
+name: Update DCA page
+
+on:
+  schedule:
+    - cron: "0 2 * * 6"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "dca/**"
+      - ".github/workflows/update-dca.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-dca
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Rebuild dca/index.html
+        run: python dca/build_page.py
+
+      - name: Commit and push
+        if: github.event_name != 'pull_request'
+        run: |
+          if git diff --quiet -- dca/index.html; then
+            echo "No page changes"
+            exit 0
+          fi
+          SAT=$(python - <<'PY'
+          import datetime
+          from zoneinfo import ZoneInfo
+          today = datetime.datetime.now(ZoneInfo("Asia/Shanghai")).date()
+          sat = today - datetime.timedelta(days=(today.weekday() + 2) % 7)
+          print(sat.isoformat())
+          PY
+          )
+          PX_DATE=$(python - <<'PY'
+          import re
+          html = open("dca/index.html", encoding="utf-8").read()
+          m = re.search(r"价格截至 ([0-9-]+) 收盘", html)
+          print(m.group(1) if m else "")
+          PY
+          )
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dca/index.html
+          git commit -m "定投页面每周更新 ${SAT}（价格截至 ${PX_DATE}）"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
